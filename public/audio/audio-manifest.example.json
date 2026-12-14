@@ -1,0 +1,7 @@
+{
+  "standard": { "name": "Mein Titellied", "file": "titellied.mp3" },
+  "shop": [
+    { "id": "drachenflug", "name": "Drachenflug", "file": "drachenflug.mp3", "price": 6000, "rarity": "episch" },
+    { "id": "morgentau", "name": "Morgentau", "file": "morgentau.ogg", "price": 1500, "rarity": "gewoehnlich" }
+  ]
+}
