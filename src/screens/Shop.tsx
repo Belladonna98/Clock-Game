@@ -1,15 +1,19 @@
 import { useMemo, useState } from 'react';
 import { audio } from '../audio/engine';
 import { useCustomItems } from '../audio/manifest';
-import { CATEGORY_LABELS, RARITY_LABELS, RARITY_ORDER, SHOP_ITEMS, type Category, type ShopItem } from '../game/shopCatalog';
+import { RARITY_LABELS, RARITY_ORDER, SHOP_ITEMS, type Category, type ShopItem } from '../game/shopCatalog';
 import { buyItem, equip, useSave } from '../state/store';
 import { ClockFace } from '../ui/ClockFace';
 import { Background, Button, Modal, RarityBadge, TopBar, fmt, sfx, vibrate } from '../ui/common';
 import type { Route } from '../App';
+import { AvatarArt } from '../art/Avatars';
+import { ProfilePicture } from '../art/Frames';
 
 const SAMPLE = { n: 8, values: [3, 1, 2, 4, 1, 3, 2, 2], seed: 'vorschau' };
 const SAMPLE_PATH = [0, 3, 7, 5];
-const CATS: Category[] = ['dial', 'hands', 'background', 'music', 'sfx'];
+type Tab = 'dial' | 'hands' | 'background' | 'music' | 'sfx' | 'profile';
+const TABS: [Tab, string][] = [['dial', 'Ziffernblatt'], ['hands', 'Zeiger'], ['background', 'Hintergrund'], ['profile', 'Profil'], ['music', 'Musik'], ['sfx', 'Soundeffekte']];
+const tabCats = (t: Tab): Category[] => (t === 'profile' ? ['avatar', 'frame'] : [t]);
 
 function Preview({ item, big }: { item: ShopItem; big?: boolean }) {
   const s = useSave();
@@ -27,6 +31,10 @@ function Preview({ item, big }: { item: ShopItem; big?: boolean }) {
           <span>♫</span><small>Hörprobe</small>
         </button>
       );
+    case 'avatar':
+      return <div className="pv pv-avatar"><AvatarArt id={item.id} size={big ? 150 : 96} /></div>;
+    case 'frame':
+      return <div className="pv pv-avatar"><ProfilePicture avatarId={s.equipped.avatar} frameId={item.id} size={big ? 170 : 110} /></div>;
     case 'sfx':
       return (
         <button className="pv pv-audio" onClick={(e) => {
@@ -44,11 +52,11 @@ function Preview({ item, big }: { item: ShopItem; big?: boolean }) {
 export function Shop({ go }: { go: (r: Route) => void }) {
   const s = useSave();
   const custom = useCustomItems();
-  const [cat, setCat] = useState<Category>('dial');
+  const [tab, setTab] = useState<Tab>('dial');
   const [selected, setSelected] = useState<ShopItem | null>(null);
   const [celebrate, setCelebrate] = useState<ShopItem | null>(null);
   const all = useMemo(() => [...SHOP_ITEMS, ...custom], [custom]);
-  const items = all.filter((i) => i.category === cat).sort((a, b) => RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity) || a.price - b.price);
+  const sortItems = (list: ShopItem[]) => list.sort((a, b) => RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity) || a.price - b.price);
   const ownedCount = all.filter((i) => s.owned.includes(i.id)).length;
 
   function buy(item: ShopItem) {
@@ -66,12 +74,16 @@ export function Shop({ go }: { go: (r: Route) => void }) {
       <TopBar title="Shop" onBack={() => go({ name: 'home' })} />
       <p className="screen-intro">Sammlung: <b>{ownedCount}</b> / {all.length}</p>
       <div className="tabs" role="tablist">
-        {CATS.map((c) => (
-          <button key={c} role="tab" aria-selected={cat === c} className={cat === c ? 'active' : ''} onClick={() => { sfx('tap'); setCat(c); }}>{CATEGORY_LABELS[c]}</button>
+        {TABS.map(([t, label]) => (
+          <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'active' : ''} onClick={() => { sfx('tap'); setTab(t); }}>{label}</button>
         ))}
       </div>
+      {tabCats(tab).map((cat) => (
+      <section key={cat}>
+      {tab === 'profile' && <h4 className="section-h">{cat === 'avatar' ? 'Avatare' : 'Rahmen'}</h4>}
+      {cat === 'frame' && <p className="muted small">Weitere Rahmen erspielst du, indem du Stufen und Timerush-Schwierigkeiten abschließt.</p>}
       <div className="shop-grid">
-        {items.map((item) => {
+        {sortItems(all.filter((i) => i.category === cat)).map((item) => {
           const owned = s.owned.includes(item.id);
           const equipped = s.equipped[item.category] === item.id;
           return (
@@ -86,6 +98,8 @@ export function Shop({ go }: { go: (r: Route) => void }) {
           );
         })}
       </div>
+      </section>
+      ))}
 
       {selected && (() => {
         const owned = s.owned.includes(selected.id);

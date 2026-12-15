@@ -12,7 +12,7 @@ export interface DialTheme {
   usedGem: string;
   glow: string;
   trail: string;
-  ornament: 'deco' | 'engrave' | 'quartz' | 'runes' | 'stars' | 'aether';
+  ornament: 'deco' | 'engrave' | 'quartz' | 'runes' | 'stars' | 'aether' | 'gears' | 'frost' | 'sun' | 'cosmos';
 }
 
 export const DIAL_THEMES: Record<string, DialTheme> = {
@@ -41,6 +41,26 @@ export const DIAL_THEMES: Record<string, DialTheme> = {
     gem: '#7c6cff', gemLight: '#e8e4ff', gemStroke: '#fff3b0', number: '#ffffff',
     usedGem: '#211f45', glow: '#fff3b0', trail: '#b9adff', ornament: 'stars',
   },
+  'dial-bronzezahnrad': {
+    faceInner: '#3a2416', faceOuter: '#1a0f08', rim: '#b0673a', rimLight: '#f2b98a',
+    gem: '#d9864a', gemLight: '#ffe0c2', gemStroke: '#f2b98a', number: '#2a1408',
+    usedGem: '#3a2a20', glow: '#ffc08a', trail: '#f2b98a', ornament: 'gears',
+  },
+  'dial-eisbluete': {
+    faceInner: '#1c3e5c', faceOuter: '#0a1a2c', rim: '#a9d8f0', rimLight: '#ffffff',
+    gem: '#9fe0ff', gemLight: '#ffffff', gemStroke: '#e8f8ff', number: '#0b2a44',
+    usedGem: '#1e3448', glow: '#d6f4ff', trail: '#d6f4ff', ornament: 'frost',
+  },
+  'dial-sonnenfeuer': {
+    faceInner: '#5a1e08', faceOuter: '#1e0702', rim: '#ff9a2e', rimLight: '#fff1b0',
+    gem: '#ffb347', gemLight: '#fff6d0', gemStroke: '#fff1b0', number: '#3a0f00',
+    usedGem: '#4a2010', glow: '#ffd36a', trail: '#ffb347', ornament: 'sun',
+  },
+  'dial-chronosphaere': {
+    faceInner: '#1a0b3e', faceOuter: '#020008', rim: '#ff6ad5', rimLight: '#c8f7ff',
+    gem: '#8a7dff', gemLight: '#ffffff', gemStroke: '#ff9be6', number: '#ffffff',
+    usedGem: '#1a1438', glow: '#ff9be6', trail: '#7ff2ff', ornament: 'cosmos',
+  },
   'dial-aether': {
     faceInner: '#10324e', faceOuter: '#050b1c', rim: '#58e1ff', rimLight: '#e9fbff',
     gem: '#6be4ff', gemLight: '#ffffff', gemStroke: '#c58cff', number: '#05142a',
@@ -49,7 +69,7 @@ export const DIAL_THEMES: Record<string, DialTheme> = {
 };
 
 export interface HandTheme {
-  shape: 'classic' | 'quill' | 'arrow' | 'blade' | 'crescent' | 'flame';
+  shape: 'classic' | 'quill' | 'arrow' | 'blade' | 'crescent' | 'flame' | 'runesword' | 'lightning' | 'comet';
   colorA: string; // Zeiger im Uhrzeigersinn
   colorB: string; // Zeiger gegen den Uhrzeigersinn
   accent: string;
@@ -61,12 +81,15 @@ export const HAND_THEMES: Record<string, HandTheme> = {
   'hands-pfeil': { shape: 'arrow', colorA: '#e3e9f2', colorB: '#a9c6e8', accent: '#4f6380' },
   'hands-kristall': { shape: 'blade', colorA: '#a6f0ff', colorB: '#d0b3ff', accent: '#ffffff' },
   'hands-mondsichel': { shape: 'crescent', colorA: '#c99bff', colorB: '#7fb4ff', accent: '#f2e6ff' },
+  'hands-runenschwert': { shape: 'runesword', colorA: '#dfe6f2', colorB: '#c9d3e6', accent: '#7affc4' },
+  'hands-blitzspeer': { shape: 'lightning', colorA: '#fff27a', colorB: '#9ee8ff', accent: '#ffffff' },
+  'hands-sternschnuppe': { shape: 'comet', colorA: '#ff9be6', colorB: '#7ff2ff', accent: '#ffffff' },
   'hands-phoenix': { shape: 'flame', colorA: '#ff9a3c', colorB: '#ff5470', accent: '#ffe28a' },
 };
 
 export interface BackgroundTheme {
   css: string;
-  layer: 'motes' | 'embers' | 'mist' | 'crystals' | 'aurora' | 'vortex';
+  layer: 'motes' | 'embers' | 'mist' | 'crystals' | 'aurora' | 'vortex' | 'clouds' | 'desert' | 'skycity' | 'core';
   moteColor: string;
 }
 
@@ -90,6 +113,22 @@ export const BG_THEMES: Record<string, BackgroundTheme> = {
   'bg-polarlicht': {
     css: 'linear-gradient(180deg, #050a1f 0%, #0b1d3a 50%, #0a2a3a 100%)',
     layer: 'aurora', moteColor: '#b6ffe0',
+  },
+  'bg-wolkenmeer': {
+    css: 'linear-gradient(180deg, #7ec8ff 0%, #b9e2ff 45%, #f3e9ff 75%, #d9c9f5 100%)',
+    layer: 'clouds', moteColor: '#ffffff',
+  },
+  'bg-wuestensterne': {
+    css: 'linear-gradient(180deg, #0b0a2a 0%, #2a1d52 50%, #6b3f5a 80%, #c98a5a 100%)',
+    layer: 'desert', moteColor: '#fff3c4',
+  },
+  'bg-himmelsstadt': {
+    css: 'linear-gradient(180deg, #2b5fb8 0%, #6f9fe0 35%, #f2b98a 75%, #e07a6a 100%)',
+    layer: 'skycity', moteColor: '#fff6d8',
+  },
+  'bg-kristallkern': {
+    css: 'radial-gradient(circle at 50% 50%, #1b4a7a 0%, #0c1a3e 40%, #03030c 100%)',
+    layer: 'core', moteColor: '#9ff6ff',
   },
   'bg-zeitstrom': {
     css: 'radial-gradient(circle at 50% 45%, #3a1c6e 0%, #1a0f3f 40%, #05030f 100%)',

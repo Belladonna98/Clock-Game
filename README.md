@@ -8,12 +8,14 @@ so viele Schritte im und gegen den Uhrzeigersinn, wie die Zahl angibt. Ziel: jed
 
 ## Inhalt
 
-- **Stufenmodus:** 21 Stufen von *Rekrut* (5 Ziffern) bis *Großmeister* (25 Ziffern), je 25 Level, die innerhalb der Stufe schwerer werden.
+- **Stufenmodus:** 21 Stufen von *Rekrut* (5 Ziffern) bis *Großmeister* (25 Ziffern). Rekrut und Anfänger haben 5 Level, Großmeister 25, alle anderen 10. Innerhalb einer Stufe werden die Level schwerer.
 - **Scheitern:** Dasselbe Ziffernblatt kommt so lange wieder, bis es gelöst ist.
-- **Endlosmodus:** nach allen Großmeister-Leveln, 5–25 Ziffern oder Zufall, doppelte Punkte.
+- **Timerush:** Leicht (7 Ziffern, 30 s), Mittel (10, 60 s), Schwer (15, 150 s), je 25 Level. Scheitern = neues Ziffernblatt. Zeit dazukaufen (+30 s), Zeitbonus für übrige Sekunden.
+- **Endlosmodus** (nach Großmeister) und **Endlos-Timerush** (nach Timerush Schwer): zufällige Ziffern, doppelte Punkte.
+- **Profil** (oben rechts): Avatar, Rahmen und Titel. Rahmen gibt es im Shop und für jede abgeschlossene Stufe. Titel kommen von 37 **Errungenschaften**, deren Fortschritt im Profil steht.
 - **Hilfen:** *Hinweis* (markiert einen Kristall, von dem aus es noch lösbar ist) und *Lösungsschritt* (macht den nächsten richtigen Zug). Kosten Punkte.
-- **Shop:** Ziffernblätter, Zeiger, Hintergründe, Musik, Soundeffekte in den Seltenheiten Gewöhnlich, Selten, Episch, Legendär. Preise: siehe [docs/OEKONOMIE.md](docs/OEKONOMIE.md).
-- **Tutorial** mit Pipp, dem Flügelwicht. Weitere eigene Figuren: Brisko (Laufvogel) und Lyra (Zeitwächterin).
+- **Shop:** Ziffernblätter, Zeiger, Hintergründe, Avatare, Rahmen, Musik, Soundeffekte in den Seltenheiten Gewöhnlich, Selten, Episch, Legendär und Mythisch. Preise: siehe [docs/OEKONOMIE.md](docs/OEKONOMIE.md).
+- **Tutorial** mit Pipp, dem Flügelwicht. Weitere eigene Figuren: Brisko (Laufvogel), Lyra (Zeitwächterin) und 18 Avatare.
 - **Einstellungen:** Musik, Sounds, Helligkeit, Vibration, Animationstempo, Fortschritt zurücksetzen.
 - Musik und Sounds werden live im Browser erzeugt (Web Audio API), es sind keine Audiodateien nötig.
 
@@ -82,8 +84,8 @@ src/game/      Spiellogik ohne Oberfläche: Regeln, Löser, Generator, Stufen, P
 src/state/     Spielstand (lokal im Browser gespeichert)
 src/audio/     Prozedurale Musik/Sounds und Audio-Manifest
 src/ui/        Ziffernblatt, Themes, gemeinsame Bausteine
-src/screens/   Home, Stufen, Spiel, Endlos, Tutorial, Shop, Einstellungen
-src/art/       Maskottchen als SVG
+src/screens/   Home, Stufen, Spiel, Timerush, Endlos, Tutorial, Shop, Profil, Einstellungen
+src/art/       Maskottchen, Avatare und Rahmen als SVG
 ```
 
 **Löser:** Tiefensuche mit Merkliste über (besuchte Felder als Bitmaske, aktuelles Feld) und frühem Abbruch, wenn ein Feld nicht mehr erreichbar ist. 25 Ziffern in wenigen Millisekunden.
