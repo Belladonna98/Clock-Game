@@ -1,7 +1,8 @@
 import { Brisko, Lyra, Pipp } from '../art/Mascots';
-import { LEVELS_PER_TIER, TIER_COUNT, TIER_NAMES } from '../game/progression';
-import { isEndlessUnlocked, isTierUnlocked, useSave } from '../state/store';
-import { Button, PointsBadge } from '../ui/common';
+import { TIER_COUNT, TIER_NAMES, levelsForTier } from '../game/progression';
+import { TR_INFO, TR_LEVELS, TR_MODES } from '../game/timerush';
+import { isEndlessUnlocked, isTierUnlocked, isTrUnlocked, useSave } from '../state/store';
+import { Button, PointsBadge, ProfileBadge } from '../ui/common';
 import type { Route } from '../App';
 
 export function Home({ go }: { go: (r: Route) => void }) {
@@ -9,9 +10,11 @@ export function Home({ go }: { go: (r: Route) => void }) {
   let curTier = 0;
   for (let t = 0; t < TIER_COUNT; t++) if (isTierUnlocked(s, t)) curTier = t;
   const endless = isEndlessUnlocked(s);
+  let trMode = TR_MODES[0];
+  for (const m of TR_MODES) if (isTrUnlocked(s, m)) trMode = m;
   return (
     <div className="screen home">
-      <div className="home-top"><span /><PointsBadge /></div>
+      <div className="home-top"><PointsBadge /><ProfileBadge size={60} /></div>
       <div className="logo">
         <svg viewBox="0 0 120 120" className="logo-crest" aria-hidden>
           <circle cx="60" cy="60" r="54" fill="none" stroke="#f3d488" strokeWidth="3" />
@@ -42,7 +45,10 @@ export function Home({ go }: { go: (r: Route) => void }) {
 
       <nav className="menu">
         <Button variant="gold" onClick={() => go({ name: 'tiers' })}>
-          Spielen <small>{TIER_NAMES[curTier]} · {Math.min(s.tierSolved[curTier], LEVELS_PER_TIER)}/{LEVELS_PER_TIER}</small>
+          Spielen <small>{TIER_NAMES[curTier]} · {Math.min(s.tierSolved[curTier], levelsForTier(curTier))}/{levelsForTier(curTier)}</small>
+        </Button>
+        <Button onClick={() => go({ name: 'timerush' })} className="btn-timerush">
+          ⏳ Timerush <small>{TR_INFO[trMode].name} · {Math.min(s.timerush.solved[trMode], TR_LEVELS)}/{TR_LEVELS}</small>
         </Button>
         <Button onClick={() => go({ name: 'endless' })} className={endless ? '' : 'locked'}>
           {endless ? 'Endlosmodus' : '🔒 Endlosmodus'}

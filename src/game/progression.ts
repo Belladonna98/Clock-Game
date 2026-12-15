@@ -1,7 +1,12 @@
 /** Stufen, Level, Seeds und Schwierigkeitskurve. */
 import { generatePuzzle, type GeneratedPuzzle } from './generator';
 
-export const LEVELS_PER_TIER = 25;
+/** Level je Stufe: Rekrut und Anfänger 5, Bronze I bis Meister III je 10, Großmeister 25 */
+export function levelsForTier(tier: number): number {
+  if (tier <= 1) return 5;
+  if (tier >= TIER_COUNT - 1) return 25;
+  return 10;
+}
 export const MIN_DIGITS = 5;
 export const MAX_DIGITS = 25;
 
@@ -42,7 +47,7 @@ export const levelSeed = (tier: number, level: number) => `stufe-${tier + 1}-lev
  * Die ersten beiden Stufen sind etwas gnädiger.
  */
 export function levelDifficulty(tier: number, level: number): number {
-  const t = level / (LEVELS_PER_TIER - 1);
+  const t = level / Math.max(1, levelsForTier(tier) - 1);
   const start = tier <= 1 ? 0.0 : 0.15;
   const end = tier <= 1 ? 0.75 : 0.95;
   return start + (end - start) * t;
@@ -54,6 +59,8 @@ export function puzzleForLevel(tier: number, level: number): GeneratedPuzzle {
     candidates: 13,
   });
 }
+
+export const totalStageLevels = () => Array.from({ length: TIER_COUNT }, (_, t) => levelsForTier(t)).reduce((a, b) => a + b, 0);
 
 /** Endlosmodus: mittlere bis hohe Schwierigkeit, Seed wird gespeichert. */
 export function puzzleForEndless(n: number, seed: string): GeneratedPuzzle {

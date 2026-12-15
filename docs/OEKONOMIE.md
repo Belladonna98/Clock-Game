@@ -1,43 +1,46 @@
 # Punkte und Shop-Preise
 
-Ziel: Der Shop soll sich belohnend anfühlen. Einfache Designs sind schnell erreichbar, die seltenen sehr teuer. Komplett leergekauft ist der Shop erst, wenn man schon einige Level im Endlosmodus geschafft hat.
+Ziel: Der Shop soll sich belohnend anfühlen. Einfache Designs gibt es schnell, die seltenen sind sehr teuer. Komplett leergekauft ist der Shop **frühestens nach 100 Endlos-Leveln**.
 
 ## Punkte pro Level
 
 | | Punkte |
 |---|---|
-| Grundpunkte | 10 × Ziffern (Stufe 1: 50, Großmeister: 250) |
+| Grundpunkte | 10 × Ziffern (Rekrut: 50, Großmeister: 250) |
 | Bonus ohne Fehlversuch | +30 % |
-| Bonus ohne Hinweis/Lösungsschritt | +20 % |
-| Endlosmodus | Grundpunkte × 2 (bei 25 Ziffern: 500, perfekt 750) |
+| Bonus ohne Hinweis/Lösungsschritt/Zeitkauf | +20 % |
+| Timerush-Zeitbonus | bis +50 % (Anteil der übrigen Zeit) |
+| Endlos und Endlos-Timerush | Grundpunkte × 2 |
 
-Ein Neustart mitten im Rätsel zählt als Fehlversuch. Bereits gelöste Level kann man wiederholen, bekommt dafür aber keine Punkte (sonst könnte man leichte Level „farmen“).
+Ein Neustart mitten im Rätsel zählt als Fehlversuch. Gelöste Level kann man wiederholen, bekommt dafür aber keine Punkte.
 
-Hilfen kosten: Hinweis 4 × Ziffern, Lösungsschritt 8 × Ziffern.
+Hilfen: Hinweis 4 × Ziffern, Lösungsschritt 8 × Ziffern. Timerush „+30 s“: erster Kauf = Grundpunkte des Levels (Leicht 70, Mittel 100, Schwer 150), jeder weitere im selben Level doppelt so teuer.
 
-## Seltenheiten und Preise
+## Levels
 
-| Seltenheit | Preisspanne | Beispiel |
-|---|---|---|
-| Gewöhnlich | 400 – 1.400 | Mondsilber (600) |
-| Selten | 2.500 – 4.000 | Smaragdrunen (3.500) |
-| Episch | 5.500 – 8.500 | Sternenuhr (7.500) |
-| Legendär | 11.000 – 18.000 | Zeitstrom (18.000) |
+- Stufen: Rekrut und Anfänger je 5 Level, Bronze I bis Meister III je 10, Großmeister 25. Zusammen 215 Level, höchstens 52.050 Punkte.
+- Timerush: Leicht (7 Ziffern, 30 s), Mittel (10, 60 s), Schwer (15, 150 s), je 25 Level, höchstens etwa 16.000 Punkte.
 
-5 Kategorien (Ziffernblatt, Zeiger, Hintergrund, Musik, Soundeffekte) mit je 5 kaufbaren Artikeln. **Shop gesamt: 134.500 Punkte.**
+## Seltenheiten
+
+| Seltenheit | Preisspanne |
+|---|---|
+| Gewöhnlich | 250 – 700 |
+| Selten | 1.100 – 1.800 |
+| Episch | 2.250 – 3.350 |
+| Legendär | 4.300 – 5.600 |
+| Mythisch | 7.750 – 8.600 |
+
+7 Kategorien (Ziffernblatt, Zeiger, Hintergrund, Avatar, Rahmen, Musik, Soundeffekte), 58 kaufbare Artikel. **Shop gesamt: 149.450 Punkte.** Dazu kommen 24 erspielbare Rahmen (eine pro Stufe und Timerush-Schwierigkeit), die nichts kosten.
 
 ## Durchgerechnet (`npm run economy`)
 
-Alle 21 Stufen × 25 Level = 525 Level bringen höchstens 118.125 Punkte.
-
-| Spielertyp | Punkte nach allen Stufen | Endlos-Level bis Shop leer |
+| Spielertyp | Stufen + Timerush | Endlos-Level bis Shop leer |
 |---|---|---|
-| Perfekt (nie Fehler, nie Hilfe) | 118.125 | ca. 22 |
-| Gut | ca. 106.000 | ca. 43 |
-| Durchschnitt | ca. 92.000 | ca. 73 |
+| Perfekt (nie Fehler, nie Hilfe, sehr schnell) | ca. 66.900 | ca. 111 |
+| Gut | ca. 59.100 | ca. 136 |
+| Durchschnitt | ca. 51.100 | ca. 169 |
 
-Das erste gewöhnliche Design ist nach etwa 10 Leveln drin, das erste legendäre ungefähr in der Mitte der Stufen.
-
-Eigene Musiktitel aus `audio-manifest.json` kommen mit ihrem eigenen Preis dazu.
+Der Test schlägt fehl, wenn ein Spielertyp den Shop vor 100 Endlos-Leveln leerkaufen könnte.
 
 Preise ändern: `src/game/shopCatalog.ts`. Punkte ändern: `src/game/economy.ts`. Danach `npm run economy` ausführen.

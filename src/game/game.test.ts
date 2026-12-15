@@ -3,7 +3,7 @@ import { createRng } from './rng';
 import { generatePuzzle } from './generator';
 import { Solver } from './solver';
 import { applyMove, isValidSolution, legalMoves, status, targets, type Puzzle } from './rules';
-import { LEVELS_PER_TIER, TIER_COUNT, TIER_NAMES, digitsForTier, puzzleForLevel } from './progression';
+import { levelsForTier, TIER_COUNT, TIER_NAMES, digitsForTier, puzzleForLevel } from './progression';
 
 describe('Regeln', () => {
   const p: Puzzle = { n: 6, values: [1, 2, 3, 1, 2, 3], seed: 't' };
@@ -104,7 +104,7 @@ describe('Stufen', () => {
     expect(digitsForTier(20)).toBe(25);
   });
   test('Level-Rätsel sind reproduzierbar und lösbar', () => {
-    for (const t of [0, 10, 20]) for (const l of [0, LEVELS_PER_TIER - 1]) {
+    for (const t of [0, 10, 20]) for (const l of [0, levelsForTier(t) - 1]) {
       const a = puzzleForLevel(t, l);
       expect(a.values).toEqual(puzzleForLevel(t, l).values);
       expect(a.analysis.solutions).toBeGreaterThan(0);

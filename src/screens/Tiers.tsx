@@ -1,4 +1,4 @@
-import { LEVELS_PER_TIER, TIER_NAMES, digitsForTier, tierFamily } from '../game/progression';
+import { TIER_NAMES, digitsForTier, levelsForTier, tierFamily } from '../game/progression';
 import { isLevelSolved, isLevelUnlocked, isTierUnlocked, levelKey, useSave } from '../state/store';
 import { TopBar, sfx } from '../ui/common';
 import type { Route } from '../App';
@@ -31,9 +31,10 @@ export function Tiers({ go }: { go: (r: Route) => void }) {
       <div className="tier-list">
         {TIER_NAMES.map((name, t) => {
           const unlocked = isTierUnlocked(s, t);
-          const solved = Math.min(s.tierSolved[t], LEVELS_PER_TIER);
+          const total = levelsForTier(t);
+          const solved = Math.min(s.tierSolved[t], total);
           return (
-            <button key={t} className={`tier-card fam-${tierFamily(t)} ${unlocked ? '' : 'locked'} ${solved === LEVELS_PER_TIER ? 'done' : ''}`}
+            <button key={t} className={`tier-card fam-${tierFamily(t)} ${unlocked ? '' : 'locked'} ${solved === total ? 'done' : ''}`}
               disabled={!unlocked}
               onClick={() => { sfx('tap'); go({ name: 'levels', tier: t }); }}>
               <TierBadge tier={t} />
@@ -42,7 +43,7 @@ export function Tiers({ go }: { go: (r: Route) => void }) {
                 <span>{digitsForTier(t)} Ziffern</span>
               </div>
               <div className="tier-progress">
-                {unlocked ? <><div className="bar"><i style={{ width: `${(solved / LEVELS_PER_TIER) * 100}%` }} /></div><span>{solved}/{LEVELS_PER_TIER}</span></> : <span className="lock">🔒</span>}
+                {unlocked ? <><div className="bar"><i style={{ width: `${(solved / total) * 100}%` }} /></div><span>{solved}/{total}</span></> : <span className="lock">🔒</span>}
               </div>
             </button>
           );
@@ -57,9 +58,9 @@ export function Levels({ tier, go }: { tier: number; go: (r: Route) => void }) {
   return (
     <div className="screen">
       <TopBar title={TIER_NAMES[tier]} onBack={() => go({ name: 'tiers' })} />
-      <p className="screen-intro"><TierBadge tier={tier} size={36} /> {digitsForTier(tier)} Ziffern · 25 Level · gelöste Level kannst du ohne Punkte wiederholen</p>
+      <p className="screen-intro"><TierBadge tier={tier} size={36} /> {digitsForTier(tier)} Ziffern · {levelsForTier(tier)} Level · gelöste Level kannst du ohne Punkte wiederholen</p>
       <div className="level-grid">
-        {Array.from({ length: LEVELS_PER_TIER }, (_, l) => {
+        {Array.from({ length: levelsForTier(tier) }, (_, l) => {
           const solved = isLevelSolved(s, tier, l);
           const open = isLevelUnlocked(s, tier, l);
           const perfect = s.perfect.includes(levelKey(tier, l));
