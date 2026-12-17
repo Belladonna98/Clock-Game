@@ -1,15 +1,15 @@
 import { useState } from 'react';
-import { ACHIEVEMENTS } from '../game/achievements';
+import { ACHIEVEMENTS, LEGEND_TITLE } from '../game/achievements';
 import { EARNED_FRAMES, isFrameOwned } from '../game/frames';
 import { RARITY_LABELS, SHOP_ITEMS } from '../game/shopCatalog';
-import { DEFAULT_TITLE, equip, setTitle, useSave } from '../state/store';
+import { DEFAULT_TITLE, equip, isOwned, setTitle, useSave } from '../state/store';
 import { AvatarArt } from '../art/Avatars';
 import { FrameArt, ProfilePicture } from '../art/Frames';
 import { RarityBadge, TopBar, fmt, sfx } from '../ui/common';
 import type { Route } from '../App';
 
 type Tab = 'avatar' | 'frame' | 'title' | 'achievements';
-const TABS: [Tab, string][] = [['avatar', 'Avatar'], ['frame', 'Rahmen'], ['title', 'Titel'], ['achievements', 'Errungenschaften']];
+const TABS: [Tab, string][] = [['avatar', 'Profilbild'], ['frame', 'Rahmen'], ['title', 'Titel'], ['achievements', 'Errungenschaften']];
 
 export function Profile({ go }: { go: (r: Route) => void }) {
   const s = useSave();
@@ -24,7 +24,7 @@ export function Profile({ go }: { go: (r: Route) => void }) {
       <div className="profile-head">
         <ProfilePicture avatarId={s.equipped.avatar} frameId={s.equipped.frame} size={132} />
         <div className="profile-head-text">
-          <b className="profile-title-big">{s.title}</b>
+          <b className={`profile-title-big ${s.title === LEGEND_TITLE ? 'title-legend' : ''}`}>{s.title}</b>
           <span>Errungenschaften: {done} / {ACHIEVEMENTS.length}</span>
           <span>Gelöste Rätsel: {fmt(s.stats.levelsSolved)} · davon perfekt: {fmt(s.stats.perfectSolved)}</span>
           <span>Verdiente Punkte: {fmt(s.totalEarned)}</span>
@@ -40,14 +40,14 @@ export function Profile({ go }: { go: (r: Route) => void }) {
       {tab === 'avatar' && (
         <div className="pick-grid">
           {avatars.map((a) => {
-            const owned = s.owned.includes(a.id);
+            const owned = isOwned(s, a.id);
             const active = s.equipped.avatar === a.id;
             return (
               <button key={a.id} className={`pick ${active ? 'active' : ''} ${owned ? '' : 'locked'} rarity-card-${a.rarity}`} disabled={!owned}
                 onClick={() => { sfx('tap'); equip('avatar', a.id); }}>
                 <AvatarArt id={a.id} size={72} />
                 <b>{a.name}</b>
-                <small>{owned ? (active ? 'Ausgewählt ✓' : RARITY_LABELS[a.rarity]) : `Shop · ◆ ${fmt(a.price)}`}</small>
+                <small>{owned ? (active ? 'Ausgewählt ✓' : RARITY_LABELS[a.rarity]) : a.reward ? '🏆 Legenden-Belohnung' : `Shop · ◆ ${fmt(a.price)}`}</small>
               </button>
             );
           })}
@@ -59,14 +59,14 @@ export function Profile({ go }: { go: (r: Route) => void }) {
           <h4 className="section-h">Aus dem Shop</h4>
           <div className="pick-grid">
             {shopFrames.map((f) => {
-              const owned = s.owned.includes(f.id);
+              const owned = isOwned(s, f.id);
               const active = s.equipped.frame === f.id;
               return (
                 <button key={f.id} className={`pick ${active ? 'active' : ''} ${owned ? '' : 'locked'} rarity-card-${f.rarity}`} disabled={!owned}
                   onClick={() => { sfx('tap'); equip('frame', f.id); }}>
                   <ProfilePicture avatarId={s.equipped.avatar} frameId={f.id} size={76} />
                   <b>{f.name}</b>
-                  <small>{owned ? (active ? 'Ausgewählt ✓' : RARITY_LABELS[f.rarity]) : `Shop · ◆ ${fmt(f.price)}`}</small>
+                  <small>{owned ? (active ? 'Ausgewählt ✓' : RARITY_LABELS[f.rarity]) : f.reward ? '🏆 Legenden-Belohnung' : `Shop · ◆ ${fmt(f.price)}`}</small>
                 </button>
               );
             })}
@@ -98,7 +98,7 @@ export function Profile({ go }: { go: (r: Route) => void }) {
             return (
               <button key={a.title} className={`title-row ${active ? 'active' : ''} ${unlocked ? '' : 'locked'}`} disabled={!unlocked}
                 onClick={() => { sfx('tap'); setTitle(a.title); }}>
-                <b>{unlocked ? a.title : '???'}</b>
+                <b className={a.title === LEGEND_TITLE && unlocked ? 'title-legend' : ''}>{unlocked ? a.title : '???'}</b>
                 <small>{unlocked ? (active ? 'Ausgewählt ✓' : a.name) : `Errungenschaft „${a.name}“`}</small>
               </button>
             );

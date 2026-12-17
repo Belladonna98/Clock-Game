@@ -12,7 +12,7 @@ export interface DialTheme {
   usedGem: string;
   glow: string;
   trail: string;
-  ornament: 'deco' | 'engrave' | 'quartz' | 'runes' | 'stars' | 'aether' | 'gears' | 'frost' | 'sun' | 'cosmos';
+  ornament: 'deco' | 'engrave' | 'quartz' | 'runes' | 'stars' | 'aether' | 'gears' | 'frost' | 'sun' | 'cosmos' | 'sapphire' | 'ruby' | 'skyclock' | 'chronosphere';
 }
 
 export const DIAL_THEMES: Record<string, DialTheme> = {
@@ -56,10 +56,25 @@ export const DIAL_THEMES: Record<string, DialTheme> = {
     gem: '#ffb347', gemLight: '#fff6d0', gemStroke: '#fff1b0', number: '#3a0f00',
     usedGem: '#4a2010', glow: '#ffd36a', trail: '#ffb347', ornament: 'sun',
   },
+  'dial-saphir': {
+    faceInner: '#13286a', faceOuter: '#050c2e', rim: '#c9d6ee', rimLight: '#ffffff',
+    gem: '#2f63e0', gemLight: '#cfe0ff', gemStroke: '#e8efff', number: '#ffffff',
+    usedGem: '#1a2448', glow: '#8fb6ff', trail: '#8fb6ff', ornament: 'sapphire',
+  },
+  'dial-rubin': {
+    faceInner: '#4a0a1a', faceOuter: '#14020a', rim: '#d4a04a', rimLight: '#ffe6a8',
+    gem: '#e0284a', gemLight: '#ffd0da', gemStroke: '#ffe6a8', number: '#fff4f0',
+    usedGem: '#3a1420', glow: '#ff6a86', trail: '#ff8aa0', ornament: 'ruby',
+  },
+  'dial-himmelsuhrwerk': {
+    faceInner: '#2a3a5a', faceOuter: '#0c1220', rim: '#c8923a', rimLight: '#fff0c0',
+    gem: '#e8b04a', gemLight: '#fff4d0', gemStroke: '#fff0c0', number: '#2a1a08',
+    usedGem: '#2a2a34', glow: '#ffe08a', trail: '#9fd8ff', ornament: 'skyclock',
+  },
   'dial-chronosphaere': {
-    faceInner: '#1a0b3e', faceOuter: '#020008', rim: '#ff6ad5', rimLight: '#c8f7ff',
-    gem: '#8a7dff', gemLight: '#ffffff', gemStroke: '#ff9be6', number: '#ffffff',
-    usedGem: '#1a1438', glow: '#ff9be6', trail: '#7ff2ff', ornament: 'cosmos',
+    faceInner: '#1c1048', faceOuter: '#03010c', rim: '#e6b84a', rimLight: '#fff4c8',
+    gem: '#8a7dff', gemLight: '#ffffff', gemStroke: '#ffe08a', number: '#ffffff',
+    usedGem: '#1a1438', glow: '#ffe08a', trail: '#9ff2ff', ornament: 'chronosphere',
   },
   'dial-aether': {
     faceInner: '#10324e', faceOuter: '#050b1c', rim: '#58e1ff', rimLight: '#e9fbff',
@@ -69,7 +84,7 @@ export const DIAL_THEMES: Record<string, DialTheme> = {
 };
 
 export interface HandTheme {
-  shape: 'classic' | 'quill' | 'arrow' | 'blade' | 'crescent' | 'flame' | 'runesword' | 'lightning' | 'comet';
+  shape: 'classic' | 'quill' | 'arrow' | 'blade' | 'crescent' | 'flame' | 'runesword' | 'lightning' | 'comet' | 'needle' | 'compass' | 'clockwork' | 'eternity';
   colorA: string; // Zeiger im Uhrzeigersinn
   colorB: string; // Zeiger gegen den Uhrzeigersinn
   accent: string;
@@ -85,11 +100,15 @@ export const HAND_THEMES: Record<string, HandTheme> = {
   'hands-blitzspeer': { shape: 'lightning', colorA: '#fff27a', colorB: '#9ee8ff', accent: '#ffffff' },
   'hands-sternschnuppe': { shape: 'comet', colorA: '#ff9be6', colorB: '#7ff2ff', accent: '#ffffff' },
   'hands-phoenix': { shape: 'flame', colorA: '#ff9a3c', colorB: '#ff5470', accent: '#ffe28a' },
+  'hands-smaragd': { shape: 'needle', colorA: '#e8f0e0', colorB: '#cfe0d8', accent: '#22c58b' },
+  'hands-kompass': { shape: 'compass', colorA: '#e0384f', colorB: '#dfe6f2', accent: '#c8923a' },
+  'hands-uhrwerk': { shape: 'clockwork', colorA: '#e2b25a', colorB: '#c9a06a', accent: '#5a3a14' },
+  'hands-ewigkeit': { shape: 'eternity', colorA: '#ffd76a', colorB: '#bfefff', accent: '#fff8dc' },
 };
 
 export interface BackgroundTheme {
   css: string;
-  layer: 'motes' | 'embers' | 'mist' | 'crystals' | 'aurora' | 'vortex' | 'clouds' | 'desert' | 'skycity' | 'core';
+  layer: 'motes' | 'embers' | 'mist' | 'crystals' | 'aurora' | 'vortex' | 'clouds' | 'desert' | 'skycity' | 'core' | 'gemmine' | 'skyport' | 'starclock';
   moteColor: string;
 }
 
@@ -129,6 +148,18 @@ export const BG_THEMES: Record<string, BackgroundTheme> = {
   'bg-kristallkern': {
     css: 'radial-gradient(circle at 50% 50%, #1b4a7a 0%, #0c1a3e 40%, #03030c 100%)',
     layer: 'core', moteColor: '#9ff6ff',
+  },
+  'bg-edelsteinmine': {
+    css: 'radial-gradient(ellipse at 50% 80%, #3a2a4a 0%, #1a1424 45%, #08060c 100%)',
+    layer: 'gemmine', moteColor: '#ffe0a0',
+  },
+  'bg-luftschiffhafen': {
+    css: 'linear-gradient(180deg, #1c2a5a 0%, #4a5a9a 30%, #e8a070 70%, #f6c890 100%)',
+    layer: 'skyport', moteColor: '#ffe8b0',
+  },
+  'bg-sternenuhrwerk': {
+    css: 'radial-gradient(circle at 50% 40%, #241a5a 0%, #0e0a2e 45%, #020108 100%)',
+    layer: 'starclock', moteColor: '#ffe08a',
   },
   'bg-zeitstrom': {
     css: 'radial-gradient(circle at 50% 45%, #3a1c6e 0%, #1a0f3f 40%, #05030f 100%)',

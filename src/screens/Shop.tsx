@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { audio } from '../audio/engine';
 import { useCustomItems } from '../audio/manifest';
 import { RARITY_LABELS, RARITY_ORDER, SHOP_ITEMS, type Category, type ShopItem } from '../game/shopCatalog';
-import { buyItem, equip, useSave } from '../state/store';
+import { buyItem, equip, isOwned, useSave } from '../state/store';
 import { ClockFace } from '../ui/ClockFace';
 import { Background, Button, Modal, RarityBadge, TopBar, fmt, sfx, vibrate } from '../ui/common';
 import type { Route } from '../App';
@@ -57,7 +57,7 @@ export function Shop({ go }: { go: (r: Route) => void }) {
   const [celebrate, setCelebrate] = useState<ShopItem | null>(null);
   const all = useMemo(() => [...SHOP_ITEMS, ...custom], [custom]);
   const sortItems = (list: ShopItem[]) => list.sort((a, b) => RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity) || a.price - b.price);
-  const ownedCount = all.filter((i) => s.owned.includes(i.id)).length;
+  const ownedCount = all.filter((i) => isOwned(s, i.id)).length;
 
   function buy(item: ShopItem) {
     if (buyItem(item.id, item.price)) {
@@ -80,19 +80,19 @@ export function Shop({ go }: { go: (r: Route) => void }) {
       </div>
       {tabCats(tab).map((cat) => (
       <section key={cat}>
-      {tab === 'profile' && <h4 className="section-h">{cat === 'avatar' ? 'Avatare' : 'Rahmen'}</h4>}
-      {cat === 'frame' && <p className="muted small">Weitere Rahmen erspielst du, indem du Stufen und Timerush-Schwierigkeiten abschließt.</p>}
+      {tab === 'profile' && <h4 className="section-h">{cat === 'avatar' ? 'Profilbilder' : 'Rahmen'}</h4>}
+      {cat === 'frame' && <p className="muted small">Weitere Rahmen erspielst du, indem du Ränge und Timerush-Schwierigkeiten abschließt.</p>}
       <div className="shop-grid">
         {sortItems(all.filter((i) => i.category === cat)).map((item) => {
-          const owned = s.owned.includes(item.id);
+          const owned = isOwned(s, item.id);
           const equipped = s.equipped[item.category] === item.id;
           return (
-            <div key={item.id} className={`shop-card rarity-card-${item.rarity} ${equipped ? 'equipped' : ''}`} onClick={() => { sfx('tap'); setSelected(item); }}>
+            <div key={item.id} className={`shop-card rarity-card-${item.rarity} ${equipped ? 'equipped' : ''} ${item.reward ? 'legend-card' : ''}`} onClick={() => { sfx('tap'); setSelected(item); }}>
               <Preview item={item} />
               <div className="shop-card-body">
                 <RarityBadge rarity={item.rarity} label={RARITY_LABELS[item.rarity]} />
                 <b>{item.name}</b>
-                <span className="price">{equipped ? 'Ausgerüstet ✓' : owned ? 'Im Besitz' : `◆ ${fmt(item.price)}`}</span>
+                <span className="price">{equipped ? 'Ausgerüstet ✓' : owned ? 'Im Besitz' : item.reward ? '🏆 Legenden-Belohnung' : `◆ ${fmt(item.price)}`}</span>
               </div>
             </div>
           );
@@ -102,7 +102,7 @@ export function Shop({ go }: { go: (r: Route) => void }) {
       ))}
 
       {selected && (() => {
-        const owned = s.owned.includes(selected.id);
+        const owned = isOwned(s, selected.id);
         const equipped = s.equipped[selected.category] === selected.id;
         const missing = selected.price - s.points;
         return (
@@ -111,10 +111,12 @@ export function Shop({ go }: { go: (r: Route) => void }) {
             <RarityBadge rarity={selected.rarity} label={RARITY_LABELS[selected.rarity]} />
             <h3>{selected.name}</h3>
             <p>{selected.description}</p>
+            {selected.reward && !owned && <p className="unlock-msg">Nicht käuflich: Belohnung für die Errungenschaft „Legende von Chronara“.</p>}
             <div className="modal-actions">
               <Button variant="ghost" onClick={() => setSelected(null)}>Schließen</Button>
               {equipped ? <Button disabled>Ausgerüstet</Button>
                 : owned ? <Button onClick={() => { equip(selected.category, selected.id); setSelected(null); }}>Ausrüsten</Button>
+                : selected.reward ? <Button disabled>🔒 Legenden-Belohnung</Button>
                 : <Button variant="gold" disabled={missing > 0} onClick={() => buy(selected)}>
                     Kaufen ◆ {fmt(selected.price)}
                     {missing > 0 && <small>Noch {fmt(missing)} Punkte</small>}

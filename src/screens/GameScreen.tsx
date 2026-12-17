@@ -4,27 +4,47 @@ import { applyMove, status as puzzleStatus } from '../game/rules';
 import { Solver } from '../game/solver';
 import { hintPrice, levelReward, stepPrice, type Reward } from '../game/economy';
 import { TIME_PACK_SECONDS, timePackPrice, type TrMode } from '../game/timerush';
-import { getAttempt, getSave, payForHelp, recordFail, setSettings, useSave } from '../state/store';
+import { getAttempt, getSave, payForHelp, recordFail, useSave } from '../state/store';
 import { ClockFace } from '../ui/ClockFace';
-import { Button, Modal, Speech, TopBar, fmt, sfx, vibrate } from '../ui/common';
+import { Button, DigitSlider, Modal, Speech, TopBar, VolumeSlider, fmt, sfx, vibrate } from '../ui/common';
 import { Pipp } from '../art/Mascots';
 
 export interface TimerInfo { used: number; left: number }
+
+export interface DigitPicker {
+  min: number;
+  max: number;
+  value: number;
+  onChange: (n: number) => void;
+  /** z. B. Belohnung oder Zeit zur gewählten Ziffernzahl */
+  info?: (n: number) => string;
+}
 
 export interface GameProps {
   puzzle: GeneratedPuzzle;
   attemptKey: string;
   title: string;
   subtitle: string;
-  endless?: boolean;
+  /** Grundpunkte des Rätsels (Boni werden darauf berechnet) */
+  basePoints: number;
+  /** Zusatz in der Punktetabelle, z. B. „Endlos ×30“ */
+  baseLabel?: string;
+  /** Meister/Großmeister: keine Hilfen anzeigen */
+  noHelp?: boolean;
+  /** Großmeister: Propeller-Hindernis */
+  propeller?: boolean;
+  /** Endlosmodi: Ziffernregler im Ergebnis- und Game-over-Fenster */
+  digitPicker?: DigitPicker;
   /** Wiederholung eines gelösten Levels: keine Punkte */
   practice?: boolean;
   /** Timerush: Zeitlimit in Sekunden; bei Scheitern gibt es ein neues Ziffernblatt */
-  timer?: { seconds: number; mode?: TrMode };
-  /** wird beim Sieg aufgerufen und gibt einen Zusatztext zurück (z. B. „Stufe freigeschaltet“) */
-  onWin: (reward: Reward, perfect: boolean, time?: TimerInfo) => string | void;
+  timer?: { seconds: number; mode: TrMode | 'endlos' };
+  /** wird beim Sieg aufgerufen und gibt einen Zusatztext zurück (z. B. „Rang freigeschaltet“) */
+  onWin: (reward: Reward, perfect: boolean, time?: TimerInfo, propellerTurns?: number) => string | void;
   /** Timerush: neues Ziffernblatt nach Scheitern */
   onNewBoard?: () => void;
+  /** Game over: gibt true zurück, wenn statt einer Wiederholung ein neues Rätsel gestartet wurde */
+  onRetry?: () => boolean;
   onNext: () => void;
   nextLabel: string;
   onExit: () => void;
@@ -37,7 +57,7 @@ const fmtTime = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
-export function GameScreen({ puzzle, attemptKey, title, subtitle, endless, practice, timer, onWin, onNewBoard, onNext, nextLabel, onExit }: GameProps) {
+export function GameScreen({ puzzle, attemptKey, title, subtitle, basePoints, baseLabel, noHelp, propeller, digitPicker, practice, timer, onWin, onNewBoard, onRetry, onNext, nextLabel, onExit }: GameProps) {
   const save = useSave();
   const [path, setPath] = useState<number[]>([]);
   const [hints, setHints] = useState<number[]>([]);
@@ -59,8 +79,32 @@ export function GameScreen({ puzzle, attemptKey, title, subtitle, endless, pract
   const endAt = useRef(0);
   const remainingRef = useRef(limitMs);
 
+  // ----- Großmeister-Propeller: erscheint nach 10 s, dreht sich alle 10 s zufällig weiter -----
+  const [prop, setProp] = useState({ visible: false, step: 0, turns: 0 });
+  const propElapsed = useRef(0);
+  const resetProp = () => { propElapsed.current = 0; setProp({ visible: false, step: 0, turns: 0 }); };
+  const propActive = !!propeller && overlay === null && (st === 'start' || st === 'playing');
+  useEffect(() => {
+    if (!propActive) return;
+    let last = performance.now();
+    const id = window.setInterval(() => {
+      const now = performance.now();
+      propElapsed.current += now - last;
+      last = now;
+      if (propElapsed.current < 10000) return;
+      propElapsed.current -= 10000;
+      const group = Math.max(2, Math.round(n / 3));
+      setProp((p) => p.visible
+        ? { visible: true, step: p.step + 1 + Math.floor(Math.random() * (group - 1)), turns: p.turns + 1 }
+        : { visible: true, step: Math.floor(Math.random() * group), turns: 0 });
+      sfx('gear');
+    }, 200);
+    return () => clearInterval(id);
+  }, [propActive, n]);
+
   // neues Rätsel -> Zustand zurücksetzen
   useEffect(() => {
+    resetProp();
     setPath([]); setHints([]); setReward(null); setBought(0);
     setRemaining(limitMs); remainingRef.current = limitMs; setRunning(false);
     setOverlay(timer ? 'ready' : null);
@@ -114,9 +158,9 @@ export function GameScreen({ puzzle, attemptKey, title, subtitle, endless, pract
       const a = getAttempt(getSave(), attemptKey);
       const r = practice
         ? { base: 0, noFailBonus: 0, noHintBonus: 0, timeBonus: 0, total: 0 }
-        : levelReward({ n, failed: a.fails > 0, usedHelp: a.usedHelp, endless, timeLeftRatio: time ? time.left / (timer!.seconds + bought * TIME_PACK_SECONDS) : undefined });
+        : levelReward({ base: basePoints, failed: a.fails > 0, usedHelp: a.usedHelp, timeLeftRatio: time ? time.left / (timer!.seconds + bought * TIME_PACK_SECONDS) : undefined });
       const perfect = a.fails === 0 && !a.usedHelp;
-      const extra = onWin(r, perfect, time) || undefined;
+      const extra = onWin(r, perfect, time, prop.turns) || undefined;
       setReward({ r, perfect, extra, time });
       later(() => { sfx('win'); vibrate([30, 40, 30, 40, 80]); }, 250);
       later(() => setOverlay('won'), 1300);
@@ -144,13 +188,14 @@ export function GameScreen({ puzzle, attemptKey, title, subtitle, endless, pract
     }
     setHints([]);
     if (timer && onNewBoard) { setRunning(false); onNewBoard(); return; }
+    resetProp();
     setPath([]); setOverlay(null);
   }
 
   function help(kind: 'hint' | 'step') {
     if (st === 'won' || st === 'lost' || (timer && !running)) return;
     if (!solver.isSolvable(path)) { sfx('invalid'); setOverlay('unsolvable'); return; }
-    const price = kind === 'hint' ? hintPrice(n) : stepPrice(n);
+    const price = kind === 'hint' ? hintPrice(basePoints) : stepPrice(basePoints);
     if (!payForHelp(attemptKey, price)) {
       sfx('invalid');
       showToast(`Nicht genug Punkte (${fmt(price)} benötigt)`);
@@ -166,7 +211,7 @@ export function GameScreen({ puzzle, attemptKey, title, subtitle, endless, pract
     }
   }
 
-  const timePrice = timePackPrice(n, bought, endless);
+  const timePrice = timePackPrice(basePoints, bought);
   function buyTime() {
     if (!timer || !running) return;
     if (!payForHelp(attemptKey, timePrice, timer.mode)) {
@@ -223,6 +268,7 @@ export function GameScreen({ puzzle, attemptKey, title, subtitle, endless, pract
           onSelect={select}
           onInvalid={invalid}
           hints={hints}
+          propeller={propeller ? prop : undefined}
           disabled={overlay !== null || (!!timer && !running)}
         />
       </div>
@@ -240,12 +286,16 @@ export function GameScreen({ puzzle, attemptKey, title, subtitle, endless, pract
             ⏳ +{TIME_PACK_SECONDS} s<small>{fmt(timePrice)} P</small>
           </Button>
         )}
-        <Button variant="ghost" small onClick={() => help('hint')} disabled={!canHelp}>
-          ✦ Hinweis<small>{fmt(hintPrice(n))} P</small>
-        </Button>
-        <Button variant="ghost" small onClick={() => help('step')} disabled={!canHelp}>
-          ➤ {timer ? 'Schritt' : 'Lösungsschritt'}<small>{fmt(stepPrice(n))} P</small>
-        </Button>
+        {!noHelp && (
+          <>
+            <Button variant="ghost" small onClick={() => help('hint')} disabled={!canHelp}>
+              ✦ Hinweis<small>{fmt(hintPrice(basePoints))} P</small>
+            </Button>
+            <Button variant="ghost" small onClick={() => help('step')} disabled={!canHelp}>
+              ➤ {timer ? 'Schritt' : 'Lösungsschritt'}<small>{fmt(stepPrice(basePoints))} P</small>
+            </Button>
+          </>
+        )}
       </div>
 
       {toast && <div className="toast">{toast}</div>}
@@ -266,12 +316,8 @@ export function GameScreen({ puzzle, attemptKey, title, subtitle, endless, pract
         <Modal onClose={resume}>
           <h3>Pause</h3>
           {timer && <p className="muted small">Die Uhr ist angehalten, das Ziffernblatt ist verdeckt.</p>}
-          <label className="slider-row">Musik
-            <input type="range" min={0} max={100} value={Math.round(save.settings.music * 100)} onChange={(e) => setSettings({ music: +e.target.value / 100 })} />
-          </label>
-          <label className="slider-row">Sounds
-            <input type="range" min={0} max={100} value={Math.round(save.settings.sfx * 100)} onChange={(e) => setSettings({ sfx: +e.target.value / 100 })} />
-          </label>
+          <VolumeSlider kind="music" label="Musik" />
+          <VolumeSlider kind="sfx" label="Soundeffekte" />
           <div className="modal-actions col">
             <Button onClick={resume}>Weiter</Button>
             <Button variant="ghost" onClick={() => restart()}>{timer ? 'Neues Ziffernblatt' : 'Neustart'}{wouldCountFail || timer ? ' (Fehlversuch)' : ''}</Button>
@@ -287,7 +333,7 @@ export function GameScreen({ puzzle, attemptKey, title, subtitle, endless, pract
           {reward.time && <p className="muted">Zeit: {reward.time.used.toFixed(1).replace('.', ',')} s · Rest: {reward.time.left.toFixed(1).replace('.', ',')} s</p>}
           {practice ? <p>Wiederholung geschafft – sehr gut!</p> : (
             <div className="reward-table">
-              <div><span>Grundpunkte ({n} Ziffern{endless ? ' · Endlos ×2' : ''})</span><b>+{fmt(reward.r.base)}</b></div>
+              <div><span>Grundpunkte ({n} Ziffern{baseLabel ? ` · ${baseLabel}` : ''})</span><b>+{fmt(reward.r.base)}</b></div>
               <div className={reward.r.noFailBonus ? '' : 'muted'}><span>Ohne Fehlversuch</span><b>+{fmt(reward.r.noFailBonus)}</b></div>
               <div className={reward.r.noHintBonus ? '' : 'muted'}><span>Ohne Hilfe</span><b>+{fmt(reward.r.noHintBonus)}</b></div>
               {timer && <div className={reward.r.timeBonus ? '' : 'muted'}><span>Zeitbonus</span><b>+{fmt(reward.r.timeBonus)}</b></div>}
@@ -296,6 +342,7 @@ export function GameScreen({ puzzle, attemptKey, title, subtitle, endless, pract
           )}
           {reward.perfect && !practice && <p className="perfect">★ Perfekt gelöst ★</p>}
           {reward.extra && <p className="unlock-msg">{reward.extra}</p>}
+          {digitPicker && <DigitSlider {...digitPicker} />}
           <div className="modal-actions">
             <Button variant="ghost" onClick={onExit}>Menü</Button>
             <Button variant="gold" onClick={onNext}>{nextLabel}</Button>
@@ -311,11 +358,16 @@ export function GameScreen({ puzzle, attemptKey, title, subtitle, endless, pract
               ? <><b>Die Zeit ist abgelaufen!</b> Versuch es mit einem neuen Ziffernblatt.</>
               : timer
                 ? <><b>Sackgasse!</b> Beide Zeiger zeigen auf verbrauchte Kristalle. Du bekommst ein neues Ziffernblatt.</>
-                : <><b>Sackgasse!</b> Beide Zeiger zeigen auf verbrauchte Kristalle. Du bekommst dasselbe Ziffernblatt noch einmal.</>}
+                : digitPicker
+                  ? <><b>Sackgasse!</b> Beide Zeiger zeigen auf verbrauchte Kristalle. Versuch es nochmal oder stell eine andere Ziffernzahl ein.</>
+                  : <><b>Sackgasse!</b> Beide Zeiger zeigen auf verbrauchte Kristalle. Du bekommst dasselbe Ziffernblatt noch einmal.</>}
           </Speech>
+          {digitPicker && <DigitSlider {...digitPicker} />}
           <div className="modal-actions">
             <Button variant="ghost" onClick={onExit}>Menü</Button>
-            <Button onClick={() => restart(false)}>{timer ? 'Neues Ziffernblatt' : 'Nochmal versuchen'}</Button>
+            <Button onClick={() => { if (onRetry?.()) return; restart(false); }}>
+              {timer ? 'Neues Ziffernblatt' : digitPicker && digitPicker.value !== n ? `Neues Rätsel (${digitPicker.value} Ziffern)` : 'Nochmal versuchen'}
+            </Button>
           </div>
         </Modal>
       )}

@@ -18,6 +18,8 @@ interface Props {
   disabled?: boolean;
   /** kleine Vorschau ohne Interaktion */
   preview?: boolean;
+  /** Großmeister: Propeller mit 3 Armen, der 3 Zahlen verdeckt */
+  propeller?: { visible: boolean; step: number };
   className?: string;
 }
 
@@ -40,7 +42,7 @@ function useUnwrapped(target: number) {
   return next;
 }
 
-export function ClockFace({ puzzle, path, dialId, handsId, onSelect, onInvalid, hints = [], allowed, spotlight = [], disabled, preview, className }: Props) {
+export function ClockFace({ puzzle, path, dialId, handsId, onSelect, onInvalid, hints = [], allowed, spotlight = [], disabled, preview, className, propeller }: Props) {
   const { n, values } = puzzle;
   const dial = dialTheme(dialId);
   const hands = handTheme(handsId);
@@ -57,6 +59,10 @@ export function ClockFace({ puzzle, path, dialId, handsId, onSelect, onInvalid, 
   const angB = useUnwrapped(cur !== null && st !== 'won' ? posAngle(tb, n) : st === 'won' ? -720 : 0);
   const handLen = RING - gemR - 10;
   const uid = useMemo(() => Math.random().toString(36).slice(2, 8), []);
+  const covered = useMemo(() => {
+    if (!propeller?.visible) return new Set<number>();
+    return new Set([0, 1, 2].map((j) => (((propeller.step + Math.round((j * n) / 3)) % n) + n) % n));
+  }, [propeller?.visible, propeller?.step, n]);
 
   return (
     <svg
@@ -128,7 +134,7 @@ export function ClockFace({ puzzle, path, dialId, handsId, onSelect, onInvalid, 
             onClick={() => (isLegal ? onSelect?.(i) : !preview && !disabled ? onInvalid?.(i) : undefined)}
             style={{ cursor: isLegal ? 'pointer' : 'default' }}
             role={isLegal ? 'button' : undefined}
-            aria-label={`Feld ${i + 1}, Wert ${v}${isUsed ? ', verbraucht' : ''}`}
+            aria-label={`Feld ${i + 1}, ${covered.has(i) ? 'verdeckt' : `Wert ${v}`}${isUsed ? ', verbraucht' : ''}`}
           >
             <circle r={hitR} fill="transparent" />
             {isCur && st !== 'won' && (
@@ -152,11 +158,13 @@ export function ClockFace({ puzzle, path, dialId, handsId, onSelect, onInvalid, 
                 fill={isUsed ? dial.rimLight : dial.number}
                 opacity={isUsed ? 0.35 : 1}
                 className="gem-num"
-              >{v}</text>
+              >{covered.has(i) ? '' : v}</text>
             </g>
           </g>
         );
       })}
+
+      {propeller && <Propeller n={n} step={propeller.step} visible={propeller.visible} discR={gemR * 1.32} dial={dial} uid={uid} />}
 
       {st === 'won' && !preview && (
         <g className="burst">
@@ -268,6 +276,84 @@ function Hand({ theme, color, angle, len, uid }: { theme: HandTheme; color: stri
         </>
       );
       break;
+    case 'needle':
+      body = (
+        <>
+          <defs>
+            <linearGradient id={`emer-${uid}-${color.slice(1)}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#c9ffe7" /><stop offset="50%" stopColor={acc} /><stop offset="100%" stopColor="#0a5a3a" /></linearGradient>
+          </defs>
+          <path d={`M0 ${-L + 18} L2.2 -4 L0 24 L-2.2 -4 Z`} fill={color} stroke="#5a6a60" strokeWidth="0.6" />
+          <path d={`M-6 ${-L * 0.45} C -2 ${-L * 0.5}, 2 ${-L * 0.5}, 6 ${-L * 0.45} M-5 ${-L * 0.3} C -2 ${-L * 0.34}, 2 ${-L * 0.34}, 5 ${-L * 0.3}`} stroke={color} strokeWidth="1" fill="none" />
+          <path d={`M0 ${-L - 4} L7 ${-L + 9} L0 ${-L + 22} L-7 ${-L + 9} Z`} fill={`url(#emer-${uid}-${color.slice(1)})`} stroke={color} strokeWidth="1" />
+          <path d={`M0 ${-L - 4} L0 ${-L + 22} M-7 ${-L + 9} L7 ${-L + 9}`} stroke="#fff" strokeOpacity="0.45" strokeWidth="0.6" />
+          <circle cx="0" cy="24" r="5" fill="none" stroke={color} strokeWidth="2" />
+          <circle cx="0" cy="24" r="2" fill={acc} />
+        </>
+      );
+      break;
+    case 'compass': {
+      const star = Array.from({ length: 16 }, (_, k) => { const a = (k / 16) * Math.PI * 2; const r = k % 4 === 0 ? 11 : k % 2 === 0 ? 7 : 3.5; return `${(Math.sin(a) * r).toFixed(1)},${(28 - Math.cos(a) * r).toFixed(1)}`; }).join(' ');
+      body = (
+        <>
+          <path d={`M0 ${-L} L6 -2 L0 6 L-6 -2 Z`} fill={color} stroke={acc} strokeWidth="1" />
+          <path d={`M0 ${-L} L0 6 L-6 -2 Z`} fill="#000" opacity="0.18" />
+          <path d={`M0 6 L5 14 L0 17 L-5 14 Z`} fill="#3a4250" stroke={acc} strokeWidth="0.8" />
+          <polygon points={star} fill={acc} stroke="#5a3a14" strokeWidth="0.6" />
+          <circle cx="0" cy="28" r="2.2" fill={color} />
+          <circle cx="0" cy="0" r="4" fill={acc} stroke="#5a3a14" strokeWidth="0.8" />
+        </>
+      );
+      break;
+    }
+    case 'clockwork':
+      body = (
+        <>
+          <path fillRule="evenodd" d={`M0 ${-L} L8 ${-L + 16} L4 ${-L + 22} L6 ${-L * 0.5} L3 8 L-3 8 L-6 ${-L * 0.5} L-4 ${-L + 22} L-8 ${-L + 16} Z M0 ${-L + 8} L3 ${-L + 15} L0 ${-L + 19} L-3 ${-L + 15} Z M0 ${-L * 0.62} m-2.6 0 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0 M0 ${-L * 0.4} m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0`} fill={color} stroke={acc} strokeWidth="1" />
+          <g className="hand-gear" style={{ transform: `rotate(${angle * 4}deg)` }}>
+            <path d={gearPath(0, -L * 0.22, 9, 9)} fill={color} stroke={acc} strokeWidth="0.8" fillRule="evenodd" />
+          </g>
+          <g className="hand-gear" style={{ transform: `rotate(${-angle * 7}deg)` }}>
+            <path d={gearPath(7, -L * 0.22 + 11, 5, 7)} fill={color} stroke={acc} strokeWidth="0.6" fillRule="evenodd" />
+          </g>
+          <circle cx="0" cy="18" r="6" fill="none" stroke={color} strokeWidth="2.5" />
+          <circle cx="0" cy="18" r="2" fill={acc} />
+        </>
+      );
+      break;
+    case 'eternity': {
+      const crystal = `cry-${uid}-${color.slice(1)}`;
+      body = (
+        <g className="eternity-hand">
+          <defs>
+            <linearGradient id={crystal} x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#ffffff" /><stop offset="45%" stopColor="#bfefff" /><stop offset="100%" stopColor="#8a7dff" /></linearGradient>
+            <linearGradient id={`${crystal}-g`} x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor="#a8761e" /><stop offset="50%" stopColor={color} /><stop offset="100%" stopColor="#a8761e" /></linearGradient>
+          </defs>
+          {/* Leuchtspur */}
+          <path d={`M0 ${-L - 6} L0 14`} stroke={acc} strokeOpacity="0.35" strokeWidth="9" strokeLinecap="round" className="rune-glow" />
+          {/* verschnörkelter, durchbrochener Schaft */}
+          <path fillRule="evenodd" d={`M0 ${-L * 0.68} C 9 ${-L * 0.58}, 9 ${-L * 0.42}, 3 ${-L * 0.3} L4 6 L-4 6 L-3 ${-L * 0.3} C -9 ${-L * 0.42}, -9 ${-L * 0.58}, 0 ${-L * 0.68} Z M0 ${-L * 0.6} C 4 ${-L * 0.54}, 4 ${-L * 0.44}, 0 ${-L * 0.38} C -4 ${-L * 0.44}, -4 ${-L * 0.54}, 0 ${-L * 0.6} Z`} fill={`url(#${crystal}-g)`} stroke="#5a3a10" strokeWidth="0.8" />
+          {[-1, 1].map((sd) => (
+            <path key={sd} d={`M${sd * 3} ${-L * 0.26} c ${sd * 10} -2, ${sd * 12} -12, ${sd * 4} -14 c ${sd * -5} -1, ${sd * -6} 5, ${sd * -2} 6 M${sd * 3} ${-L * 0.72} c ${sd * 9} 2, ${sd * 10} 10, ${sd * 3} 12`} stroke={color} strokeWidth="1.4" fill="none" strokeLinecap="round" />
+          ))}
+          {/* Kristallspitze */}
+          <path d={`M0 ${-L - 8} L7 ${-L + 8} L0 ${-L * 0.7} L-7 ${-L + 8} Z`} fill={`url(#${crystal})`} stroke={color} strokeWidth="1.2" />
+          <path d={`M0 ${-L - 8} L2 ${-L + 8} L0 ${-L * 0.7}`} fill="#fff" opacity="0.6" />
+          {/* eingebaute Zahnräder, drehen sich bei jeder Bewegung mit */}
+          <g className="hand-gear" style={{ transform: `rotate(${angle * 4}deg)` }}>
+            <path d={gearPath(0, -L * 0.16, 10, 10)} fill={`url(#${crystal}-g)`} stroke="#5a3a10" strokeWidth="0.8" fillRule="evenodd" />
+          </g>
+          <g className="hand-gear" style={{ transform: `rotate(${-angle * 6}deg)` }}>
+            <path d={gearPath(-9, -L * 0.16 + 12, 6, 8)} fill={color} stroke="#5a3a10" strokeWidth="0.6" fillRule="evenodd" />
+          </g>
+          <g className="hand-gear" style={{ transform: `rotate(${-angle * 6}deg)` }}>
+            <path d={gearPath(9, -L * 0.16 + 12, 6, 8)} fill={color} stroke="#5a3a10" strokeWidth="0.6" fillRule="evenodd" />
+          </g>
+          <circle cx="0" cy="22" r="7" fill="none" stroke={color} strokeWidth="2.5" />
+          <path d="M0 15 L4 22 L0 29 L-4 22 Z" fill={`url(#${crystal})`} />
+        </g>
+      );
+      break;
+    }
     default:
       body = (
         <>
@@ -436,6 +522,117 @@ function Ornament({ dial }: { dial: DialTheme }) {
           {ticks}
         </g>
       );
+    case 'sapphire':
+      return (
+        <g>
+          {ticks}
+          <polygon points={Array.from({ length: 16 }, (_, k) => { const q = polar(k * 22.5, k % 2 ? 70 : 112); return `${q.x},${q.y}`; }).join(' ')} fill="none" stroke={dial.gemLight} strokeOpacity="0.16" strokeWidth="1.2" />
+          {Array.from({ length: 12 }, (_, k) => {
+            const p = polar(k * 30 + 15, 116);
+            return (
+              <g key={k} transform={`translate(${p.x} ${p.y}) rotate(${k * 30 + 15})`}>
+                <path d="M0 -9 L6 -3 L6 4 L0 9 L-6 4 L-6 -3 Z" fill={dial.gem} opacity="0.55" stroke={dial.rimLight} strokeOpacity="0.6" strokeWidth="0.8" />
+                <path d="M0 -9 L0 9 M-6 -3 L6 4 M6 -3 L-6 4" stroke="#fff" strokeOpacity="0.25" strokeWidth="0.6" />
+                <circle className="twinkle" style={{ animationDelay: `${k * 0.25}s` }} cx="-2" cy="-4" r="1.3" fill="#fff" />
+              </g>
+            );
+          })}
+          <circle cx={C} cy={C} r={60} fill="none" stroke={dial.gemLight} strokeOpacity="0.2" strokeDasharray="1 4" />
+        </g>
+      );
+    case 'ruby': {
+      const oct = (r: number) => Array.from({ length: 8 }, (_, k) => { const q = polar(k * 45 + 22.5, r); return `${q.x},${q.y}`; }).join(' ');
+      return (
+        <g>
+          <defs>
+            <radialGradient id="ruby-core" cx="45%" cy="40%"><stop offset="0%" stopColor="#ffb0c0" stopOpacity="0.8" /><stop offset="55%" stopColor="#c8143a" stopOpacity="0.5" /><stop offset="100%" stopColor="#4a0010" stopOpacity="0.1" /></radialGradient>
+          </defs>
+          {Array.from({ length: 16 }, (_, k) => {
+            const a = polar(k * 22.5, 66); const b = polar(k * 22.5 + 11, 118); const c = polar(k * 22.5 - 11, 118);
+            return <path key={k} d={`M${a.x} ${a.y} Q ${b.x} ${b.y} ${polar(k * 22.5, 128).x} ${polar(k * 22.5, 128).y} Q ${c.x} ${c.y} ${a.x} ${a.y}`} fill="none" stroke={dial.rimLight} strokeOpacity="0.22" strokeWidth="1" />;
+          })}
+          <g className="sun-pulse">
+            <polygon points={oct(58)} fill="url(#ruby-core)" stroke={dial.rim} strokeOpacity="0.6" strokeWidth="1.5" />
+            <polygon points={oct(34)} fill="none" stroke="#ffd0da" strokeOpacity="0.35" />
+            {Array.from({ length: 8 }, (_, k) => { const a = polar(k * 45 + 22.5, 34); const b = polar(k * 45 + 22.5, 58); return <line key={k} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#ffd0da" strokeOpacity="0.3" />; })}
+          </g>
+          {ticks}
+        </g>
+      );
+    }
+    case 'skyclock':
+      return (
+        <g>
+          <defs>
+            <linearGradient id="brass-sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#fff0c0" stopOpacity="0.55" /><stop offset="50%" stopColor="#c8923a" stopOpacity="0.45" /><stop offset="100%" stopColor="#6b4316" stopOpacity="0.5" /></linearGradient>
+          </defs>
+          {/* hintere Ebene */}
+          {[[118, 128, 58, 18, 'gear-spin'], [290, 150, 46, 14, 'gear-spin-rev'], [150, 300, 50, 16, 'gear-spin-rev']].map(([cx, cy, r, t, cls], k) => (
+            <path key={k} className={cls as string} style={{ animationDuration: '50s' }} d={gearPath(cx as number, cy as number, r as number, t as number)} fill="none" stroke={dial.rimLight} strokeOpacity="0.14" strokeWidth="3" />
+          ))}
+          {/* mittlere Ebene */}
+          {[[200, 200, 70, 20, 'gear-spin'], [272, 268, 32, 11, 'gear-spin-rev'], [124, 210, 26, 9, 'gear-spin-rev']].map(([cx, cy, r, t, cls], k) => (
+            <path key={k} className={cls as string} d={gearPath(cx as number, cy as number, r as number, t as number)} fill="url(#brass-sky)" fillRule="evenodd" stroke={dial.rim} strokeOpacity="0.5" strokeWidth="1" />
+          ))}
+          {/* vordere Ebene: kleine schnelle Räder */}
+          {[[250, 110, 16, 8], [96, 262, 14, 7], [306, 214, 12, 7]].map(([cx, cy, r, t], k) => (
+            <path key={k} className={k % 2 ? 'gear-spin' : 'gear-spin-rev'} style={{ animationDuration: '9s' }} d={gearPath(cx, cy, r, t)} fill={dial.rim} fillOpacity="0.55" fillRule="evenodd" stroke={dial.rimLight} strokeOpacity="0.6" />
+          ))}
+          {/* Pendel mit Kristall */}
+          <g className="pendulum">
+            <line x1={C} y1={C} x2={C} y2={C + 118} stroke={dial.rimLight} strokeOpacity="0.5" strokeWidth="2" />
+            <path d={`M${C} ${C + 108} l9 12 l-9 16 l-9 -16 Z`} fill="#9fd8ff" fillOpacity="0.7" stroke={dial.rimLight} strokeWidth="1" />
+          </g>
+          {/* Dampfschwaden */}
+          {[0, 1, 2].map((k) => <circle key={k} className="steam" style={{ animationDelay: `${k * 1.3}s` }} cx={258 + k * 6} cy={96} r={7} fill="#fff" />)}
+          {Array.from({ length: 24 }, (_, k) => { const q = polar(k * 15, 181); return <circle key={k} cx={q.x} cy={q.y} r="1.6" fill={dial.rimLight} opacity="0.7" />; })}
+          {ticks}
+        </g>
+      );
+    case 'chronosphere': {
+      const roman = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+      const constel = [[[-20, -40], [0, -52], [18, -38], [30, -50]], [[-44, 10], [-30, 26], [-40, 40]], [[34, 14], [46, 30], [28, 42], [40, 54]]];
+      return (
+        <g>
+          <defs>
+            <radialGradient id="chrono-core"><stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" /><stop offset="35%" stopColor="#ffe08a" stopOpacity="0.55" /><stop offset="100%" stopColor="#6a3cff" stopOpacity="0" /></radialGradient>
+          </defs>
+          {/* Sternenstaub */}
+          {Array.from({ length: 40 }, (_, k) => { const p = polar(k * 137.5, 20 + ((k * 53) % 150)); return <circle key={k} className="twinkle" style={{ animationDelay: `${(k % 8) * 0.3}s` }} cx={p.x} cy={p.y} r={k % 6 === 0 ? 1.4 : 0.7} fill="#fff" />; })}
+          {/* Ring 1: römische Ziffern */}
+          <g className="spin-slow" style={{ animationDuration: '120s' }}>
+            <circle cx={C} cy={C} r={170} fill="none" stroke={dial.rim} strokeOpacity="0.5" />
+            {roman.map((r, k) => { const q = polar(k * 30, 170); return <text key={k} x={q.x} y={q.y + 3} textAnchor="middle" fontSize="9" fontFamily="Georgia, serif" fill={dial.rimLight} opacity="0.75" transform={`rotate(${k * 30} ${q.x} ${q.y})`}>{r}</text>; })}
+          </g>
+          {/* Ring 2: leuchtende Runen */}
+          <g className="spin-rev" style={{ animationDuration: '70s' }}>
+            <circle cx={C} cy={C} r={124} fill="none" stroke="#9ff2ff" strokeOpacity="0.3" strokeWidth="9" />
+            {Array.from({ length: 18 }, (_, k) => { const q = polar(k * 20, 124); return <path key={k} className="rune-glow" style={{ animationDelay: `${(k % 6) * 0.25}s` }} d={['M-3 -3 L3 3 M-3 3 L0 -3', 'M-3 -3 L-3 3 L3 0', 'M0 -3 L0 3 M-3 -1 L3 1', 'M-3 3 L0 -3 L3 3'][k % 4]} transform={`translate(${q.x} ${q.y}) rotate(${k * 20})`} stroke="#c8f7ff" strokeWidth="1.3" fill="none" />; })}
+          </g>
+          {/* Ring 3: Zahnkranz */}
+          <g className="spin-slow" style={{ animationDuration: '45s' }}>
+            <path d={gearPath(C, C, 100, 36)} fill="none" stroke={dial.rim} strokeOpacity="0.55" strokeWidth="1.5" fillRule="evenodd" />
+          </g>
+          {/* Ring 4: Sternbilder */}
+          <g className="spin-rev" style={{ animationDuration: '90s' }}>
+            <circle cx={C} cy={C} r={76} fill="none" stroke={dial.trail} strokeOpacity="0.25" strokeDasharray="2 4" />
+            {constel.map((pts, k) => (
+              <g key={k}>
+                <polyline points={pts.map(([x, y]) => `${C + x},${C + y}`).join(' ')} fill="none" stroke="#ffe08a" strokeOpacity="0.45" strokeWidth="0.8" />
+                {pts.map(([x, y], j) => <circle key={j} className="twinkle" style={{ animationDelay: `${j * 0.4}s` }} cx={C + x} cy={C + y} r="1.8" fill="#fff8d0" />)}
+              </g>
+            ))}
+          </g>
+          {/* kleine Zahnräder zwischen den Ringen */}
+          {[45, 135, 225, 315].map((a, k) => { const q = polar(a, 146); return <path key={a} className={k % 2 ? 'gear-spin' : 'gear-spin-rev'} style={{ animationDuration: '12s' }} d={gearPath(q.x, q.y, 11, 8)} fill={dial.rim} fillOpacity="0.5" fillRule="evenodd" stroke={dial.rimLight} strokeOpacity="0.7" />; })}
+          {/* Armillarsphäre im Zentrum */}
+          <g className="orbit" style={{ animationDuration: '16s' }}><ellipse cx={C} cy={C} rx={46} ry={16} fill="none" stroke="#ffe08a" strokeOpacity="0.5" /></g>
+          <g className="orbit" style={{ animationDuration: '22s', animationDirection: 'reverse' }}><ellipse cx={C} cy={C} rx={16} ry={46} fill="none" stroke="#9ff2ff" strokeOpacity="0.45" /></g>
+          <circle className="sun-pulse" cx={C} cy={C} r={44} fill="url(#chrono-core)" />
+          {ticks}
+        </g>
+      );
+    }
     case 'aether':
       return (
         <g>
@@ -451,4 +648,70 @@ function Ornament({ dial }: { dial: DialTheme }) {
         </g>
       );
   }
+}
+
+/** Großmeister-Hindernis: Uhrwerk-Propeller mit 3 Armen, fährt aus dem Zentrum aus und rastet alle 10 s weiter */
+function Propeller({ n, step, visible, discR, dial, uid }: { n: number; step: number; visible: boolean; discR: number; dial: DialTheme; uid: string }) {
+  if (!visible) return null;
+  const teeth = (r: number, count: number, depth: number) => {
+    const pts: string[] = [];
+    for (let k = 0; k < count * 2; k++) {
+      const a = (k / (count * 2)) * Math.PI * 2;
+      const rr = k % 2 === 0 ? r : r - depth;
+      pts.push(`${(Math.cos(a) * rr).toFixed(2)},${(Math.sin(a) * rr).toFixed(2)}`);
+    }
+    return pts.join(' ');
+  };
+  return (
+    <g className="propeller" pointerEvents="none">
+      <defs>
+        <linearGradient id={`prop-${uid}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#fff0c0" />
+          <stop offset="40%" stopColor="#c8923a" />
+          <stop offset="100%" stopColor="#6b4316" />
+        </linearGradient>
+        <radialGradient id={`propdisc-${uid}`} cx="40%" cy="35%" r="70%">
+          <stop offset="0%" stopColor="#5a4a3a" />
+          <stop offset="100%" stopColor="#1e140c" />
+        </radialGradient>
+      </defs>
+      <g className="prop-rot" style={{ transform: `rotate(${(step / n) * 360}deg)`, transformOrigin: `${C}px ${C}px` }}>
+        <g className="prop-extend" style={{ transformOrigin: `${C}px ${C}px` }}>
+          {[0, 1, 2].map((j) => {
+            const deg = (Math.round((j * n) / 3) / n) * 360;
+            const end = polar(deg, RING);
+            const mid = polar(deg, RING * 0.55);
+            return (
+              <g key={j}>
+                {/* Strebe mit Aussparungen */}
+                <line x1={C} y1={C} x2={end.x} y2={end.y} stroke="#3a2510" strokeWidth="15" strokeLinecap="round" opacity="0.6" />
+                <line x1={C} y1={C} x2={end.x} y2={end.y} stroke={`url(#prop-${uid})`} strokeWidth="11" strokeLinecap="round" />
+                <line x1={C} y1={C} x2={end.x} y2={end.y} stroke="#3a2510" strokeWidth="3" strokeDasharray="10 7" strokeLinecap="round" opacity="0.55" />
+                <g transform={`translate(${mid.x} ${mid.y})`}>
+                  <polygon points={teeth(9, 8, 3)} fill={`url(#prop-${uid})`} stroke="#3a2510" strokeWidth="1" className="prop-cog" />
+                  <circle r="3" fill="#3a2510" />
+                </g>
+                {/* Abdeckscheibe */}
+                <g transform={`translate(${end.x} ${end.y})`}>
+                  <polygon points={teeth(discR + 4, 14, 4)} fill={`url(#prop-${uid})`} stroke="#3a2510" strokeWidth="1.2" className="prop-cog" />
+                  <circle r={discR} fill={`url(#propdisc-${uid})`} stroke={dial.rimLight} strokeWidth="1.5" />
+                  <circle r={discR * 0.62} fill="none" stroke={dial.rim} strokeOpacity="0.7" strokeWidth="1.2" strokeDasharray="2 3" />
+                  {[0, 1, 2, 3].map((k) => (
+                    <circle key={k} r="1.8" cx={Math.cos((k * Math.PI) / 2 + Math.PI / 4) * discR * 0.8} cy={Math.sin((k * Math.PI) / 2 + Math.PI / 4) * discR * 0.8} fill={dial.rimLight} opacity="0.8" />
+                  ))}
+                  <text y={discR * 0.28} textAnchor="middle" fontSize={discR * 0.8} fill={dial.rimLight} opacity="0.75">?</text>
+                </g>
+              </g>
+            );
+          })}
+        </g>
+      </g>
+      {/* Nabe */}
+      <g transform={`translate(${C} ${C})`}>
+        <polygon points={teeth(24, 12, 5)} fill={`url(#prop-${uid})`} stroke="#3a2510" strokeWidth="1.2" className="prop-hub" />
+        <circle r="13" fill="#2a1a0c" stroke={dial.rimLight} strokeWidth="1.5" />
+        <circle r="5" fill={dial.gem} stroke={dial.gemLight} />
+      </g>
+    </g>
+  );
 }

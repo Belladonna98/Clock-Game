@@ -1,29 +1,41 @@
 /** Timerush: Ziffernblatt unter Zeitdruck lösen. Scheitern = neues Ziffernblatt. */
 import { generatePuzzle, type GeneratedPuzzle } from './generator';
-import { POINTS_PER_DIGIT, ENDLESS_MULTIPLIER } from './economy';
+import { POINTS_PER_DIGIT } from './economy';
 
+/** Interne Schlüssel bleiben (Spielstände), angezeigt werden die neuen Namen. */
 export type TrMode = 'leicht' | 'mittel' | 'schwer';
 export const TR_MODES: TrMode[] = ['leicht', 'mittel', 'schwer'];
 export const TR_LEVELS = 25;
 
 export const TR_INFO: Record<TrMode, { name: string; digits: number; seconds: number }> = {
-  leicht: { name: 'Leicht', digits: 7, seconds: 30 },
-  mittel: { name: 'Mittel', digits: 10, seconds: 60 },
-  schwer: { name: 'Schwer', digits: 15, seconds: 150 },
+  leicht: { name: 'Zeitreisender', digits: 7, seconds: 30 },
+  mittel: { name: 'Zeitwächter', digits: 10, seconds: 60 },
+  schwer: { name: 'Zeitrichter', digits: 13, seconds: 100 },
 };
 
-/** Zeitvorgabe passend zur Ziffernzahl (für Endlos-Timerush). Stützpunkte: 7→30 s, 10→60 s, 15→150 s. */
+/** Endlos-Timerush: Ziffern per Regler 7–13 */
+export const TR_ENDLESS_MIN = 7;
+export const TR_ENDLESS_MAX = 13;
+
+/** Zeitvorgabe passend zur Ziffernzahl: 7 → 30 s, 10 → 60 s, 13 → 100 s, dazwischen linear. */
 export function secondsForDigits(n: number): number {
-  const table: Record<number, number> = { 5: 20, 6: 25, 7: 30, 8: 40, 9: 50, 10: 60, 11: 75, 12: 90, 13: 110, 14: 130, 15: 150 };
-  if (table[n]) return table[n];
-  return 150 + (n - 15) * 25; // 25 Ziffern -> 400 s
+  const pts: [number, number][] = [[7, 30], [10, 60], [13, 100]];
+  if (n <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) {
+    const [n0, s0] = pts[i - 1];
+    const [n1, s1] = pts[i];
+    if (n <= n1) return Math.round(s0 + ((s1 - s0) * (n - n0)) / (n1 - n0));
+  }
+  return pts[pts.length - 1][1];
 }
+
+/** Grundpunkte eines Timerush-Levels (Stufen-Modi): 10 je Ziffer */
+export const trBasePoints = (mode: TrMode) => POINTS_PER_DIGIT * TR_INFO[mode].digits;
 
 export const TIME_PACK_SECONDS = 30;
 
-/** Preis für +30 s: erster Kauf = Grundbelohnung des Levels, jeder weitere im selben Level doppelt so teuer. */
-export function timePackPrice(n: number, alreadyBought: number, endless = false): number {
-  const base = POINTS_PER_DIGIT * n * (endless ? ENDLESS_MULTIPLIER : 1);
+/** Preis für +30 s: erster Kauf = Grundpunkte des Rätsels, jeder weitere im selben Rätsel doppelt so teuer. */
+export function timePackPrice(base: number, alreadyBought: number): number {
   return base * 2 ** alreadyBought;
 }
 

@@ -1,46 +1,51 @@
-# Punkte und Shop-Preise
+# Punkte und Shop-Preise (v3)
 
-Ziel: Der Shop soll sich belohnend anfühlen. Einfache Designs gibt es schnell, die seltenen sind sehr teuer. Komplett leergekauft ist der Shop **frühestens nach 100 Endlos-Leveln**.
+Ziel: Der Shop soll sich belohnend anfühlen. Einfache Designs gibt es schnell, die seltenen sind sehr teuer. Komplett leergekauft ist der Shop **frühestens nach 100 Endlos-Rätseln** (auch bei perfektem Spiel).
 
 ## Punkte pro Level
 
 | | Punkte |
 |---|---|
-| Grundpunkte | 10 × Ziffern (Rekrut: 50, Großmeister: 250) |
+| Grundpunkte Ränge | 10 × Ziffern (Rekrut 50 … Diamant 130), Meister 260, Großmeister 520 |
 | Bonus ohne Fehlversuch | +30 % |
 | Bonus ohne Hinweis/Lösungsschritt/Zeitkauf | +20 % |
 | Timerush-Zeitbonus | bis +50 % (Anteil der übrigen Zeit) |
-| Endlos und Endlos-Timerush | Grundpunkte × 2 |
+| Endlos und Endlos-Timerush | 40 × Faktor je Ziffernzahl |
+
+Endlos-Faktoren: 5 → ×1 · 6 → ×1,5 · 7 → ×2 · 8 → ×3 · 9 → ×4 · 10 → ×6 · 11 → ×8 · 12 → ×11 · 13 → ×15 · 14 → ×20 · 15 → ×30.
 
 Ein Neustart mitten im Rätsel zählt als Fehlversuch. Gelöste Level kann man wiederholen, bekommt dafür aber keine Punkte.
 
-Hilfen: Hinweis 4 × Ziffern, Lösungsschritt 8 × Ziffern. Timerush „+30 s“: erster Kauf = Grundpunkte des Levels (Leicht 70, Mittel 100, Schwer 150), jeder weitere im selben Level doppelt so teuer.
+Hilfen (nur bis Diamant): Hinweis 40 % der Grundpunkte, Lösungsschritt 80 %. Timerush „+30 s“: erster Kauf = Grundpunkte, jeder weitere im selben Rätsel doppelt so teuer.
 
-## Levels
+## Ränge und Timerush
 
-- Stufen: Rekrut und Anfänger je 5 Level, Bronze I bis Meister III je 10, Großmeister 25. Zusammen 215 Level, höchstens 52.050 Punkte.
-- Timerush: Leicht (7 Ziffern, 30 s), Mittel (10, 60 s), Schwer (15, 150 s), je 25 Level, höchstens etwa 16.000 Punkte.
+- 11 Ränge: Rekrut (5 Ziffern, 5 Level), Bronze, Silber, Gold, Platin, Saphir, Smaragd, Rubin, Diamant, Meister, Großmeister (15 Ziffern), je 25 Level. Zusammen 255 Level.
+- Timerush: Zeitreisender (7 Ziffern, 30 s), Zeitwächter (10, 60 s), Zeitrichter (13, 100 s), je 25 Level.
+- Endlos-Timerush: 7–13 Ziffern, Zeit dazwischen gleitend (7 → 30 s, 10 → 60 s, 13 → 100 s).
 
 ## Seltenheiten
 
 | Seltenheit | Preisspanne |
 |---|---|
-| Gewöhnlich | 250 – 700 |
-| Selten | 1.100 – 1.800 |
-| Episch | 2.250 – 3.350 |
-| Legendär | 4.300 – 5.600 |
-| Mythisch | 7.750 – 8.600 |
+| Gewöhnlich | 550 – 1.050 |
+| Selten | 1.750 – 3.150 |
+| Episch | 3.500 – 5.000 |
+| Legendär | 6.350 – 8.350 |
+| Mythisch | 11.900 – 13.200 |
 
-7 Kategorien (Ziffernblatt, Zeiger, Hintergrund, Avatar, Rahmen, Musik, Soundeffekte), 58 kaufbare Artikel. **Shop gesamt: 149.450 Punkte.** Dazu kommen 24 erspielbare Rahmen (eine pro Stufe und Timerush-Schwierigkeit), die nichts kosten.
+Profilbilder: Standard kostenlos, Gewöhnlich 950, Selten 3.150, Legendär 6.350.
+
+7 Kategorien, 72 kaufbare Artikel. **Shop gesamt: 278.250 Punkte.** Das Legenden-Set (Chronosphäre, Zeiger der Ewigkeit, Sternenuhrwerk, Hymne, Pulsschlag, Chronos, Der ewige Zeitkreis) gibt es nur für die Errungenschaft „Legende von Chronara“.
 
 ## Durchgerechnet (`npm run economy`)
 
-| Spielertyp | Stufen + Timerush | Endlos-Level bis Shop leer |
-|---|---|---|
-| Perfekt (nie Fehler, nie Hilfe, sehr schnell) | ca. 66.900 | ca. 111 |
-| Gut | ca. 59.100 | ca. 136 |
-| Durchschnitt | ca. 51.100 | ca. 169 |
+| Spielertyp | Ränge + Timerush | danach Endlos mit 15 Ziffern | oder Endlos-Timerush mit 13 |
+|---|---|---|---|
+| Perfekt | ca. 72.000 | ca. 115 | ca. 186 |
+| Gut | ca. 65.800 | ca. 134 | ca. 229 |
+| Durchschnitt | ca. 60.100 | ca. 159 | ca. 279 |
 
-Der Test schlägt fehl, wenn ein Spielertyp den Shop vor 100 Endlos-Leveln leerkaufen könnte.
+Mit weniger Ziffern dauert es deutlich länger (z. B. perfekt mit 10 Ziffern: ca. 573 Rätsel). Der Test schlägt fehl, wenn der Shop vor 100 Endlos-Rätseln leer wäre.
 
-Preise ändern: `src/game/shopCatalog.ts`. Punkte ändern: `src/game/economy.ts`. Danach `npm run economy` ausführen.
+Preise ändern: `src/game/shopCatalog.ts` und `src/game/avatars.ts`. Punkte ändern: `src/game/economy.ts`. Danach `npm run economy` ausführen.

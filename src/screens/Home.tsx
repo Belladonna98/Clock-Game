@@ -1,15 +1,17 @@
 import { Brisko, Lyra, Pipp } from '../art/Mascots';
 import { TIER_COUNT, TIER_NAMES, levelsForTier } from '../game/progression';
 import { TR_INFO, TR_LEVELS, TR_MODES } from '../game/timerush';
-import { isEndlessUnlocked, isTierUnlocked, isTrUnlocked, useSave } from '../state/store';
+import { isEndlessUnlocked, isTierComplete, isTierUnlocked, isTrEndlessUnlocked, isTrUnlocked, useSave } from '../state/store';
 import { Button, PointsBadge, ProfileBadge } from '../ui/common';
 import type { Route } from '../App';
 
 export function Home({ go }: { go: (r: Route) => void }) {
   const s = useSave();
+  // aktueller Rang: der höchste freigeschaltete, der noch nicht fertig ist
   let curTier = 0;
-  for (let t = 0; t < TIER_COUNT; t++) if (isTierUnlocked(s, t)) curTier = t;
+  for (let t = 0; t < TIER_COUNT; t++) if (isTierUnlocked(s, t) && (!isTierComplete(s, t) || t === TIER_COUNT - 1)) curTier = t;
   const endless = isEndlessUnlocked(s);
+  const trEndless = isTrEndlessUnlocked(s);
   let trMode = TR_MODES[0];
   for (const m of TR_MODES) if (isTrUnlocked(s, m)) trMode = m;
   return (
@@ -53,6 +55,10 @@ export function Home({ go }: { go: (r: Route) => void }) {
         <Button onClick={() => go({ name: 'endless' })} className={endless ? '' : 'locked'}>
           {endless ? 'Endlosmodus' : '🔒 Endlosmodus'}
           {!endless && <small>nach allen Großmeister-Leveln</small>}
+        </Button>
+        <Button onClick={() => go({ name: 'trEndless' })} className={`btn-timerush ${trEndless ? '' : 'locked'}`}>
+          {trEndless ? '⏳ Endlos-Timerush' : '🔒 Endlos-Timerush'}
+          <small>{trEndless ? `gelöst: ${s.timerush.endless.solved}` : `nach allen Level von „${TR_INFO.schwer.name}“`}</small>
         </Button>
         <div className="menu-row">
           <Button variant="ghost" onClick={() => go({ name: 'tutorial' })}>Tutorial</Button>
