@@ -340,6 +340,11 @@ h3 { font-size: 1.5rem; color: var(--gold); text-align: center; }
 
 .slider-row, .toggle-row { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-weight: 600; }
 .slider-row input { width: 100%; }
+.volume-row .vol-val { color: var(--muted); font-weight: 500; }
+.vol-line { width: 100%; display: flex; align-items: center; gap: 10px; }
+.vol-line input { flex: 1; }
+.mute-btn { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.08); font-size: 18px; cursor: pointer; }
+.mute-btn.on { background: rgba(214,54,79,0.35); border-color: #ff8a9a; }
 .toggle-row input { width: 22px; height: 22px; }
 input[type='range'] { accent-color: var(--gold); height: 28px; }
 
@@ -528,3 +533,78 @@ input[type='range'] { accent-color: var(--gold); height: 28px; }
   background-size: 250% 100%; animation: shimmer 2.2s linear infinite;
 }
 @media (max-width: 380px) { .pick-grid { grid-template-columns: repeat(2, 1fr); } }
+
+/* ---------- Großmeister-Propeller ---------- */
+.propeller .prop-rot { transition: transform 1.1s cubic-bezier(0.6, -0.3, 0.3, 1.35); }
+.propeller .prop-extend { animation: prop-extend 1.4s cubic-bezier(0.5, -0.2, 0.3, 1.25) both; }
+.propeller .prop-hub { transform-box: fill-box; transform-origin: center; animation: prop-spin 1.4s steps(12) both; }
+.propeller .prop-cog { transform-box: fill-box; transform-origin: center; animation: prop-spin 6s linear infinite; }
+@keyframes prop-extend {
+  0% { transform: scale(0.05); opacity: 0; }
+  15% { transform: scale(0.15); opacity: 1; }
+  45% { transform: scale(0.55); }
+  60% { transform: scale(0.55); }
+  100% { transform: scale(1); }
+}
+@keyframes prop-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* ---------- Ziffernregler ---------- */
+.digit-picker { width: 100%; display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
+.digit-line { display: flex; align-items: center; gap: 10px; }
+.digit-line input { flex: 1; }
+.digit-step { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.08); color: inherit; font-size: 20px; cursor: pointer; }
+.digit-step:disabled { opacity: 0.35; cursor: default; }
+.digit-scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); padding: 0 46px; }
+.center { text-align: center; }
+
+/* ---------- Legenden-Titel „Herr der Zeit“: animierter Glanz ---------- */
+.title-legend {
+  background: linear-gradient(100deg, #b8862f 0%, #fff3c0 18%, #ffd76a 30%, #9fe9ff 45%, #ffffff 50%, #c79bff 58%, #ffd76a 72%, #b8862f 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: legend-shine 3.2s linear infinite;
+  filter: drop-shadow(0 0 6px rgba(255, 215, 106, 0.55));
+  font-weight: 800; letter-spacing: 0.03em;
+}
+@keyframes legend-shine { from { background-position: 250% 0; } to { background-position: 0% 0; } }
+.legend-card { box-shadow: 0 0 0 1px #ffd76a inset, 0 0 18px rgba(255, 215, 106, 0.35); }
+
+/* ---------- v3: Zifferblätter und Zeiger ---------- */
+.clock .hand-gear { transform-box: fill-box; transform-origin: center; transition: transform calc(480ms * var(--anim)) cubic-bezier(0.34, 1.4, 0.5, 1); }
+.clock .pendulum { transform-origin: 200px 200px; transform-box: view-box; animation: pendulum 2.4s ease-in-out infinite alternate; }
+@keyframes pendulum { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+.clock .steam { opacity: 0; transform-box: fill-box; transform-origin: center; animation: steam 4s ease-out infinite; }
+@keyframes steam { 0% { opacity: 0; transform: translate(0, 0) scale(0.6); } 20% { opacity: 0.25; } 100% { opacity: 0; transform: translate(10px, -40px) scale(2); } }
+.clock .eternity-hand { filter: drop-shadow(0 0 4px rgba(255, 224, 138, 0.6)); }
+
+/* ---------- v3: neue Hintergründe ---------- */
+.scene-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scene-svg .lantern { animation: lantern 3.2s ease-in-out infinite alternate; transform-box: view-box; }
+@keyframes lantern { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+.scene-svg .drift { animation: drift 40s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translateX(-30px); } to { transform: translateX(30px); } }
+.scene-svg .airship-far { animation: airship-far linear infinite; }
+@keyframes airship-far { from { transform: translateX(-80px); } to { transform: translateX(480px); } }
+.scene-svg .propeller-spin { transform-box: fill-box; transform-origin: center; animation: prop-flap 0.4s linear infinite; }
+@keyframes prop-flap { 50% { transform: scaleY(0.2); } }
+.scene-svg .bg-gear { transform-box: view-box; animation: spin linear infinite; }
+.scene-svg .twinkle-bg { animation: twinkle 3s ease-in-out infinite; }
+.frame-pendulum { transform-box: view-box; animation: pendulum 2s ease-in-out infinite alternate; }
+
+/* ---------- v3: Profilbilder ---------- */
+.avatar-art .av-spin { transform-box: view-box; animation: spin 24s linear infinite; }
+.avatar-art .av-spin-rev { transform-box: view-box; animation: spin 32s linear infinite reverse; }
+.avatar-art .eye-glow { animation: eye-glow 2.6s ease-in-out infinite; }
+@keyframes eye-glow { 50% { opacity: 0.55; } }
+.avatar-art .flicker { animation: av-flicker 1.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center bottom; }
+@keyframes av-flicker { from { transform: scale(1, 1); } to { transform: scale(1.03, 1.06); } }
+.avatar-art .rune-glow { animation: twinkle 1.8s ease-in-out infinite; }
+.avatar-art .thread { animation: thread 2.4s linear infinite; }
+@keyframes thread { to { stroke-dashoffset: -14; } }
+.avatar-art .sand-fall { stroke-dasharray: 1 1.5; animation: thread 0.8s linear infinite; }
+.avatar-art .bolt-av { animation: twinkle 0.9s steps(2) infinite; }
+.avatar-art .ember-av { animation: ember-av 3.4s linear infinite; }
+@keyframes ember-av { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-90px); opacity: 0; } }
+.avatar-legend .legend-rim { animation: legend-rim 3s ease-in-out infinite; }
+@keyframes legend-rim { 50% { stroke-opacity: 0.35; } }
+.avatar-legend { filter: drop-shadow(0 0 4px rgba(255, 224, 138, 0.55)); }

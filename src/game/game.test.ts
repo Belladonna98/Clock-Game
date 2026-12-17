@@ -95,16 +95,16 @@ describe('Generator', () => {
   });
 });
 
-describe('Stufen', () => {
-  test('21 Stufen von 5 bis 25 Ziffern', () => {
-    expect(TIER_COUNT).toBe(21);
+describe('Ränge', () => {
+  test('11 Ränge von 5 bis 15 Ziffern', () => {
+    expect(TIER_COUNT).toBe(11);
     expect(TIER_NAMES[0]).toBe('Rekrut');
-    expect(TIER_NAMES[20]).toBe('Großmeister');
+    expect(TIER_NAMES[10]).toBe('Großmeister');
     expect(digitsForTier(0)).toBe(5);
-    expect(digitsForTier(20)).toBe(25);
+    expect(digitsForTier(10)).toBe(15);
   });
   test('Level-Rätsel sind reproduzierbar und lösbar', () => {
-    for (const t of [0, 10, 20]) for (const l of [0, levelsForTier(t) - 1]) {
+    for (const t of [0, 5, 10]) for (const l of [0, levelsForTier(t) - 1]) {
       const a = puzzleForLevel(t, l);
       expect(a.values).toEqual(puzzleForLevel(t, l).values);
       expect(a.analysis.solutions).toBeGreaterThan(0);

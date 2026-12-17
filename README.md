@@ -4,20 +4,22 @@ Ein Puzzlespiel für Handy, Tablet und PC (als installierbare Web-App/PWA, offli
 Auf einem Ziffernblatt stehen Kristalle mit Zahlen. Du wählst einen Startkristall, danach zeigen zwei Zeiger
 so viele Schritte im und gegen den Uhrzeigersinn, wie die Zahl angibt. Ziel: jeden Kristall genau einmal verbrauchen.
 
-**Online spielen:** https://belladonna98.github.io/Clock-Game/ (sobald GitHub Pages aktiv ist, siehe unten)
+**Online spielen:** https://belladonna98.github.io/Clock-Game/
 
 ## Inhalt
 
-- **Stufenmodus:** 21 Stufen von *Rekrut* (5 Ziffern) bis *Großmeister* (25 Ziffern). Rekrut und Anfänger haben 5 Level, Großmeister 25, alle anderen 10. Innerhalb einer Stufe werden die Level schwerer.
+- **Ränge:** 11 Ränge von *Rekrut* (5 Ziffern, 5 Level) über Bronze, Silber, Gold, Platin, Saphir, Smaragd, Rubin und Diamant bis *Meister* und *Großmeister* (15 Ziffern), je 25 Level. Nach Rekrut sind Bronze, Silber und Gold gleichzeitig offen, Platin nach einem davon usw. Gesperrte Ränge zeigen ihre Bedingung.
+- **Meister und Großmeister:** keine Hilfen. Im Großmeister fährt nach 10 Sekunden ein Uhrwerk-Propeller aus, der alle 10 Sekunden drei Zahlen verdeckt.
 - **Scheitern:** Dasselbe Ziffernblatt kommt so lange wieder, bis es gelöst ist.
-- **Timerush:** Leicht (7 Ziffern, 30 s), Mittel (10, 60 s), Schwer (15, 150 s), je 25 Level. Scheitern = neues Ziffernblatt. Zeit dazukaufen (+30 s), Zeitbonus für übrige Sekunden.
-- **Endlosmodus** (nach Großmeister) und **Endlos-Timerush** (nach Timerush Schwer): zufällige Ziffern, doppelte Punkte.
-- **Profil** (oben rechts): Avatar, Rahmen und Titel. Rahmen gibt es im Shop und für jede abgeschlossene Stufe. Titel kommen von 37 **Errungenschaften**, deren Fortschritt im Profil steht.
-- **Hilfen:** *Hinweis* (markiert einen Kristall, von dem aus es noch lösbar ist) und *Lösungsschritt* (macht den nächsten richtigen Zug). Kosten Punkte.
-- **Shop:** Ziffernblätter, Zeiger, Hintergründe, Avatare, Rahmen, Musik, Soundeffekte in den Seltenheiten Gewöhnlich, Selten, Episch, Legendär und Mythisch. Preise: siehe [docs/OEKONOMIE.md](docs/OEKONOMIE.md).
-- **Tutorial** mit Pipp, dem Flügelwicht. Weitere eigene Figuren: Brisko (Laufvogel), Lyra (Zeitwächterin) und 18 Avatare.
-- **Einstellungen:** Musik, Sounds, Helligkeit, Vibration, Animationstempo, Fortschritt zurücksetzen.
+- **Timerush:** Zeitreisender (7 Ziffern, 30 s), Zeitwächter (10, 60 s), Zeitrichter (13, 100 s), je 25 Level. Zeit dazukaufen (+30 s), Zeitbonus für übrige Sekunden.
+- **Endlosmodus** (nach Großmeister, 5–15 Ziffern) und **Endlos-Timerush** (nach Zeitrichter, 7–13 Ziffern): Ziffernzahl per Regler, auch direkt nach einem Rätsel änderbar. Mehr Ziffern = viel mehr Punkte.
+- **Profil** (oben rechts): Profilbild, Rahmen und Titel. 49 **Errungenschaften**, die letzte („Legende von Chronara“) schaltet das Legenden-Set und den Titel „Herr der Zeit“ frei.
+- **Hilfen** (bis Diamant): *Hinweis* und *Lösungsschritt*, kosten Punkte.
+- **Shop:** Ziffernblätter, Zeiger, Hintergründe, 20 Profilbilder, Rahmen, Musik, Soundeffekte in fünf Seltenheiten. Preise: siehe [docs/OEKONOMIE.md](docs/OEKONOMIE.md).
+- **Tutorial** mit Pipp, dem Flügelwicht.
+- **Einstellungen:** Musik und Soundeffekte getrennt regel- und stummschaltbar, Helligkeit, Vibration, Animationstempo, Fortschritt zurücksetzen.
 - Musik und Sounds werden live im Browser erzeugt (Web Audio API), es sind keine Audiodateien nötig.
+- **Version 3** setzt alte Spielstände einmalig zurück (Einstellungen bleiben).
 
 ## Starten auf dem eigenen PC
 
